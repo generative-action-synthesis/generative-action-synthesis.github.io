@@ -1,41 +1,4 @@
-const coverVideo = document.querySelector(".film-background");
-const coverControl = document.querySelector(".film-control");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let playCover = !reducedMotion.matches;
-let coverInView = false;
-
-function updateCover() {
-  coverControl.textContent = playCover ? "Pause background" : "Play background";
-  if (!playCover || !coverInView || document.hidden) {
-    coverVideo.pause();
-    return;
-  }
-  coverVideo.play().catch((error) => {
-    if (error.name !== "AbortError") {
-      playCover = false;
-      coverControl.textContent = "Play background";
-    }
-  });
-}
-
-coverControl.hidden = false;
-coverControl.addEventListener("click", () => {
-  playCover = !playCover;
-  updateCover();
-});
-reducedMotion.addEventListener("change", (event) => {
-  playCover = !event.matches;
-  updateCover();
-});
-document.addEventListener("visibilitychange", updateCover);
-
-const coverObserver = new IntersectionObserver(([entry]) => {
-  coverInView = entry.isIntersecting && entry.intersectionRatio >= 0.18;
-  updateCover();
-}, { threshold: 0.18 });
-coverObserver.observe(document.querySelector(".film-hero"));
-
-const chapterLinks = [...document.querySelectorAll(".chapter-rail a")];
+const chapterLinks = [...document.querySelectorAll(".chapter-links a")];
 const chapterObserver = new IntersectionObserver((entries) => {
   const visibleChapter = entries.find((entry) => entry.isIntersecting);
   if (!visibleChapter) return;
@@ -54,22 +17,22 @@ for (const link of chapterLinks) {
 const supplementary = "https://generativeactionsynthesis.github.io";
 for (const comparison of document.querySelectorAll("[data-compare]")) {
   const group = comparison.dataset.compare;
-  const selector = comparison.querySelector("select");
+  const choices = comparison.querySelector(".task-options");
   const videos = [...comparison.querySelectorAll("video")];
-  const setTask = (initial = false) => {
-    const task = selector.value;
+  function setTask() {
+    const task = choices.querySelector("input:checked").value;
     for (const video of videos) {
       const key = `${group}/${task}_${video.dataset.variant}`;
       video.poster = `${supplementary}/posters/${key}.jpg`;
-      if (!initial) {
-        video.pause();
-        video.src = `${supplementary}/videos/${key}.mp4`;
-        video.load();
-      }
+      const source = `${supplementary}/videos/${key}.mp4`;
+      if ((video.src || video.querySelector("source").src) === source) continue;
+      video.pause();
+      video.src = source;
+      video.load();
     }
-  };
-  setTask(true);
-  selector.addEventListener("change", () => setTask());
+  }
+  setTask();
+  choices.addEventListener("change", setTask);
   comparison.querySelector("[data-play-pair]").addEventListener("click", () => {
     for (const video of videos) {
       video.currentTime = 0;
