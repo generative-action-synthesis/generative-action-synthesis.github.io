@@ -4,22 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Generative Action Synthesis learns to infer robot joint commands from kinematic glove demonstrations for dexterous manipulation.">
-  <meta name="theme-color" content="#13171a">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f3f0ea">
+  <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Generative Action Synthesis">
   <meta property="og:description" content="Action synthesis turns glove data into autonomous robot skills.">
   <meta property="og:image" content="assets/overview.jpg">
   <title>Generative Action Synthesis</title>
   <link rel="icon" href="assets/icon.png?v=gas-pump" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=gallery">
-  <script defer src="script.js"></script>
+  <script>
+    try {
+      if (localStorage.getItem("gas-pixel-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {
+      // The theme control also works when browser storage is unavailable.
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=themes-2">
+  <script defer src="script.js?v=themes-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#demo-chapter">Skip to project content</a>
   <header class="site-header" id="top">
     <div class="wrap topbar">
       <a class="brand" href="#top" aria-label="GAS home"><img class="brand-mark" src="assets/icon.png?v=gas-pump" width="26" height="26" alt=""><span>GAS</span></a>
-      <button class="paper-button" type="button" disabled>Paper</button>
+      <div class="theme-toggle" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
     </div>
     <div class="wrap title-block">
       <h1>Generative Action Synthesis</h1>
@@ -40,6 +52,7 @@
         <span><sup>3</sup> Carnegie Mellon University</span>
       </p>
       <p class="author-note">* Equal contribution</p>
+      <button class="paper-button" type="button" disabled>Paper</button>
     </div>
   </header>
 
@@ -53,7 +66,7 @@
     </div>
   </nav>
 
-  <main class="wrap article-content">
+  <main class="article-content">
     <section class="showcase" id="demo-chapter" aria-label="Project videos">
       <figure class="showcase-feature">
         <div class="media-frame">
@@ -64,19 +77,21 @@
         </div>
         <figcaption><h2>Project demo</h2><time datetime="PT1M52S">1:52</time></figcaption>
       </figure>
-      <div class="showcase-links">
-        <a class="showcase-card" href="#replay">
-          <img src="assets/replay-highlight.jpg" width="480" height="404" alt="">
-          <span>Open-loop replay</span>
-        </a>
-        <a class="showcase-card" href="#policies">
-          <img src="assets/policy-highlight.jpg" width="560" height="314" alt="">
-          <span>Policy rollouts</span>
-        </a>
-      </div>
+      <a class="showcase-card showcase-replay" href="#replay">
+        <img src="assets/replay-highlight.jpg" width="480" height="404" alt="">
+        <span>Open-loop replay</span>
+      </a>
+      <a class="showcase-card showcase-glove" href="#glove-data">
+        <img src="assets/glove-highlight.jpg" width="560" height="314" alt="">
+        <span>Glove data collection</span>
+      </a>
+      <a class="showcase-card showcase-policy" href="#policies">
+        <img src="assets/policy-highlight.jpg" width="560" height="314" alt="">
+        <span>Policy rollouts</span>
+      </a>
     </section>
 
-    <section class="chapter overview" id="overview">
+    <section class="wrap chapter overview" id="overview">
       <div class="chapter-heading">
         <h2>The missing action</h2>
         <p>glove data captures motion</p>
@@ -97,7 +112,7 @@
       </details>
     </section>
 
-    <section class="chapter" id="method">
+    <section class="wrap chapter" id="method">
       <div class="chapter-heading">
         <h2>Action synthesis</h2>
       </div>
@@ -109,7 +124,7 @@
       </figure>
     </section>
 
-    <section class="chapter" id="replay">
+    <section class="wrap chapter" id="replay">
       <div class="replay-intro">
         <div class="chapter-heading">
           <h2>Open-loop replay</h2>
@@ -162,12 +177,12 @@
       </details>
     </section>
 
-    <section class="chapter" id="policies">
+    <section class="wrap chapter" id="policies">
       <div class="chapter-heading">
         <h2>Policy rollouts</h2>
         <p>action synthesis turns glove data into autonomous robot skills</p>
       </div>
-      <div class="pair collection">
+      <div class="pair collection" id="glove-data">
         <figure class="figure">
           <div class="media-frame">
             <video controls playsinline muted preload="none" poster="assets/glove-collection.jpg" aria-label="Glove data collection for four manipulation tasks">
