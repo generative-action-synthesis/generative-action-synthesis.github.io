@@ -120,20 +120,11 @@ for (const gallery of document.querySelectorAll(".task-gallery")) {
   syncNavigation();
 }
 
-const replayMode = document.querySelector("[data-replay-mode]");
-function updateReplayMode() {
-  for (const card of document.querySelectorAll("#replay [data-task]")) {
-    const video = card.querySelector("[data-robot]");
-    const key = `${card.dataset.task}-${replayMode.value}`;
-    const source = new URL(`media/tasks/${key}.mp4`, document.baseURI).href;
-    if ((video.src || video.querySelector("source").src) === source) continue;
-    video.pause();
-    video.poster = `assets/tasks/${key}.jpg`;
-    video.src = source;
-    video.load();
-    card.querySelector("[data-robot-label]").textContent =
-      replayMode.value === "state" ? "Robot replay · glove state" : "Robot replay · synthesized action";
-  }
+for (const button of document.querySelectorAll("[data-play-replay]")) {
+  button.addEventListener("click", () => {
+    for (const video of button.closest(".task-card").querySelectorAll("video")) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    }
+  });
 }
-updateReplayMode();
-replayMode.addEventListener("change", updateReplayMode);

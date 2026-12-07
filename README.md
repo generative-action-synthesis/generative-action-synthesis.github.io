@@ -1,6 +1,6 @@
 # Generative Action Synthesis
 
-Static project website with an autoplaying demo, a URDF-derived contact illustration, and human-to-robot task galleries. Serve the repository root to preview it locally.
+Static project website with an autoplaying demo, a URDF-derived contact illustration, and task galleries for robot replay and autonomous policy rollouts. Serve the repository root to preview it locally.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -8,12 +8,18 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 For GitHub Pages, use `generative-action-synthesis/generative-action-synthesis.github.io` and set the publishing source to the root of the `main` branch. The site needs no build step. All shown clips and models are bundled locally.
 
-The contact illustration uses the Tianji Marvin right wrist and Wuji Hand v1 visual geometry from `robot_capsule_soft_docking.urdf`. The poses and command residuals are illustrative joint targets, with a fixed test tube. The interaction runs forward kinematics and illustrates the difference between pose and command during contact.
+The contact illustration uses the Tianji Marvin right wrist and Wuji Hand v1 visual geometry from `robot_capsule_soft_docking.urdf`. The interaction uses forward kinematics to show an illustrative pinch on a fixed test tube and the additional closure requested by the command. The two dots mark the thumb and index contact points from the original URDF collision meshes.
 
 To re-export the model from the original URDF and its adjacent meshes, run:
 
 ```sh
 uv run --no-project --with numpy --with trimesh --with fast-simplification python tools/build-contact-model.py /path/to/robot_capsule_soft_docking.urdf assets
+```
+
+Check the pinch and sample the approach in MuJoCo using the source URDF:
+
+```sh
+uv run --no-project --with mujoco --with scipy python tools/check-contact.py /path/to/robot_capsule_soft_docking.urdf assets/contact-pose.json
 ```
 
 The site vendors Three.js 0.187.0, with its MIT license in `vendor/three/LICENSE`.

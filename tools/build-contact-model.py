@@ -36,6 +36,9 @@ def build(urdf, target):
         link = xml_links[name]
         links[name] = []
         for visual in link.findall("visual"):
+            # Each Wuji tip mesh duplicates its distal link in the tip frame.
+            if name.endswith("_tip_link"):
+                continue
             shape = visual.find("geometry/mesh")
             if shape is None:
                 continue
@@ -43,7 +46,10 @@ def build(urdf, target):
             mesh = trimesh.load_mesh(path, process=True)
             vertices = np.asarray(mesh.vertices)
             faces = np.asarray(mesh.faces)
-            budget = 1450 if name.startswith("Link") else 720
+            if name in {"right_hand_finger1_link4", "right_hand_finger2_link4"}:
+                budget = len(faces)  # Preserve the calibrated pad surfaces.
+            else:
+                budget = 4600 if name.startswith("Link") else 1850
             if len(faces) > budget:
                 vertices, faces = fast_simplification.simplify(vertices, faces, target_count=budget)
             scale = np.asarray(vector(shape, "scale", "1 1 1"))

@@ -1,7 +1,7 @@
 import {
   BufferAttribute, BufferGeometry, CylinderGeometry, DirectionalLight,
-  Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene,
-  Vector3, WebGLRenderer,
+  Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
+  Scene, SphereGeometry, Vector3, WebGLRenderer,
 } from "./vendor/three/three.module.js";
 
 const section = document.querySelector("#contact");
@@ -11,19 +11,18 @@ const play = section.querySelector("[data-contact-play]");
 const reset = section.querySelector("[data-contact-reset]");
 const status = section.querySelector("[data-contact-status]");
 const palm = "right_hand_palm_link";
-const cameraTarget = new Vector3(.023, .002, .079);
-const initialOrbit = { yaw: 1.23, pitch: .23 };
+const cameraTarget = new Vector3(.020, .025, .073);
+const initialOrbit = { yaw: 1.11, pitch: .16 };
 const orbit = { ...initialOrbit };
-const openPose = [[.16, .04, .19, .07], ...Array(4).fill([.05, 0, .08, .04])];
-const contactPose = [[.68, .32, .58, .37], ...Array(4).fill([.65, 0, .65, .40])];
-const residual = [[.03, .08, .14, .06], ...Array(4).fill([.30, 0, .16, .13])];
 const materials = {
-  arm: new MeshStandardMaterial({ color: 0xe0e7eb, roughness: .62, metalness: .15 }),
-  hand: new MeshStandardMaterial({ color: 0x52636d, roughness: .57, metalness: .17 }),
-  soft: new MeshStandardMaterial({ color: 0x81929b, roughness: .86 }),
+  arm: new MeshStandardMaterial({ color: 0xdce6ef, roughness: .38, metalness: .22 }),
+  wrist: new MeshStandardMaterial({ color: 0x778c9d, roughness: .39, metalness: .28 }),
+  hand: new MeshStandardMaterial({ color: 0x425665, roughness: .53, metalness: .13 }),
+  pad: new MeshStandardMaterial({ color: 0x354958, roughness: .74 }),
+  soft: new MeshStandardMaterial({ color: 0x6f8394, roughness: .78 }),
   command: new MeshStandardMaterial({
-    color: 0x2fd6bc, emissive: 0x167362, transparent: true, opacity: .60,
-    roughness: .50, depthWrite: false,
+    color: 0x45e7ca, emissive: 0x146b72, transparent: true, opacity: .52,
+    roughness: .43, depthWrite: false,
   }),
 };
 
@@ -36,9 +35,11 @@ function makeRobot(model, ghost = false) {
   const links = new Map(Object.keys(model.links).map((name) => [name, new Group()]));
   const fingers = [];
   for (const [name, parts] of Object.entries(model.links)) {
-    if (ghost && !name.startsWith("right_hand_finger")) continue;
+    if (ghost && !/^right_hand_finger[12]_/.test(name)) continue;
     const material = ghost ? materials.command :
       name.endsWith("softbody") ? materials.soft :
+      name.endsWith("_link4") ? materials.pad :
+      name.endsWith("_docking_link") ? materials.wrist :
       name.startsWith("right_hand") ? materials.hand : materials.arm;
     for (const part of parts) {
       const mesh = new Mesh(part.geometry, material);
@@ -67,46 +68,63 @@ function makeRobot(model, ghost = false) {
     }
   }
 
-  const root = links.get(model.root);
-  root.updateMatrixWorld(true);
-  root.matrix.copy(links.get(palm).matrixWorld).invert();
-  root.matrixAutoUpdate = false;
+  const wrist = links.get(model.root);
+  wrist.updateMatrixWorld(true);
+  wrist.matrix.copy(links.get(palm).matrixWorld).invert();
+  wrist.matrixAutoUpdate = false;
+  const root = new Group();
+  root.add(wrist);
   return { root, fingers };
 }
 
-function makeTube() {
+function makeTube({ center, radius, length }) {
   const tube = new Group();
+  const capHeight = .010;
   const body = new Mesh(
-    new CylinderGeometry(.008, .008, .090, 28),
-    new MeshStandardMaterial({ color: 0x65aeef, roughness: .35, transparent: true, opacity: .87 })
+    new CylinderGeometry(radius, radius, length - capHeight, 48),
+    new MeshStandardMaterial({ color: 0x85bfdc, roughness: .23, metalness: .10, transparent: true, opacity: .88 })
   );
-  body.position.y = -.027;
+  body.position.y = -capHeight / 2;
   tube.add(body);
   const cap = new Mesh(
-    new CylinderGeometry(.0095, .0095, .009, 28),
-    new MeshStandardMaterial({ color: 0x2867a8, roughness: .43 })
+    new CylinderGeometry(radius, radius, capHeight, 48),
+    new MeshStandardMaterial({ color: 0x285d97, roughness: .36 })
   );
-  cap.position.y = .0205;
+  cap.position.y = (length - capHeight) / 2;
   tube.add(cap);
-  tube.position.set(.065, .011, .134);
+  tube.position.fromArray(center);
   return tube;
 }
 
-function makeView(canvas, model) {
+function makeContactMarkers(calibration) {
+  const markers = new Group();
+  const geometry = new SphereGeometry(.00215, 18, 14);
+  const material = new MeshBasicMaterial({ color: 0xe5fcff, depthTest: false, depthWrite: false });
+  for (const point of calibration.contacts) {
+    const marker = new Mesh(geometry, material);
+    marker.position.fromArray(point);
+    marker.renderOrder = 4;
+    markers.add(marker);
+  }
+  return markers;
+}
+
+function makeView(canvas, model, calibration) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(39, 1, .015, 5);
   const state = makeRobot(model);
   const command = canvas.dataset.contactView === "action" ? makeRobot(model, true) : null;
-  const sky = new HemisphereLight(0xf2fbff, 0xb6c0ca, 2.05);
-  const key = new DirectionalLight(0xfffaf0, 2.4);
-  key.position.set(.45, .65, .55);
-  const fill = new DirectionalLight(0xb7dfff, .85);
-  fill.position.set(-.42, -.2, .22);
-  scene.add(sky, key, fill, state.root, makeTube());
+  const markers = makeContactMarkers(calibration);
+  const sky = new HemisphereLight(0xf0f7ff, 0x738b9e, 1.72);
+  const key = new DirectionalLight(0xf8fbff, 2.65);
+  key.position.set(.42, .72, .48);
+  const fill = new DirectionalLight(0xe1f2ff, 1.15);
+  fill.position.set(-.45, -.10, .28);
+  scene.add(sky, key, fill, state.root, makeTube(calibration.tube), markers);
   if (command) scene.add(command.root);
-  return { canvas, renderer, scene, camera, state, command, width: 0, height: 0 };
+  return { canvas, renderer, scene, camera, state, command, markers, width: 0, height: 0 };
 }
 
 function smooth(value) {
@@ -114,23 +132,25 @@ function smooth(value) {
   return fraction * fraction * (3 - 2 * fraction);
 }
 
-function applyPose(model, fraction, offset) {
+function applyPose(model, calibration, fraction, offset) {
+  model.root.position.fromArray(calibration.approach).multiplyScalar(1 - fraction);
   for (const part of model.fingers) {
     const { rotation, finger, component, limits, axis } = part;
-    const start = openPose[finger][component];
-    const contact = contactPose[finger][component];
-    const angle = start + (contact - start) * fraction + residual[finger][component] * offset;
+    const start = calibration.openPose[finger][component];
+    const contact = calibration.pose[finger][component];
+    const extra = calibration.commandPose[finger][component] - contact;
+    const angle = start + (contact - start) * fraction + extra * offset;
     rotation.quaternion.setFromAxisAngle(axis, Math.max(limits[0], Math.min(limits[1], angle)));
   }
 }
 
-function draw(views) {
+function draw(views, calibration) {
   const phase = Number(slider.value) / 100;
   const closure = smooth(phase / .68);
-  const addedClosure = smooth((phase - .58) / .42);
-  const range = .354;
+  const addedClosure = smooth((phase - .68) / .32);
+  const range = .370;
   for (const view of views) {
-    const { canvas, renderer, scene, camera, state, command } = view;
+    const { canvas, renderer, scene, camera, state, command, markers } = view;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) continue;
@@ -147,19 +167,20 @@ function draw(views) {
       cameraTarget.z + range * Math.cos(orbit.pitch) * Math.cos(orbit.yaw)
     );
     camera.lookAt(cameraTarget);
-    applyPose(state, closure, 0);
+    markers.visible = phase >= .68;
+    applyPose(state, calibration, closure, 0);
     if (command) {
       command.root.visible = addedClosure > .005;
-      applyPose(command, closure, addedClosure);
+      applyPose(command, calibration, closure, addedClosure);
     }
     renderer.render(scene, camera);
   }
 }
 
 async function load() {
-  const reports = await Promise.all([fetch("assets/contact-model.json?v=2"), fetch("assets/contact-mesh.bin?v=2")]);
+  const reports = await Promise.all([fetch("assets/contact-model.json?v=3"), fetch("assets/contact-mesh.bin?v=3"), fetch("assets/contact-pose.json?v=2")]);
   if (reports.some((response) => !response.ok)) throw new Error("Model assets could not be loaded");
-  const [model, vertices] = await Promise.all([reports[0].json(), reports[1].arrayBuffer()]);
+  const [model, vertices, calibration] = await Promise.all([reports[0].json(), reports[1].arrayBuffer(), reports[2].json()]);
   for (const parts of Object.values(model.links)) {
     for (const part of parts) {
       const geometry = new BufferGeometry();
@@ -169,8 +190,8 @@ async function load() {
       part.geometry = geometry;
     }
   }
-  const views = canvases.map((canvas) => makeView(canvas, model));
-  const render = () => draw(views);
+  const views = canvases.map((canvas) => makeView(canvas, model, calibration));
+  const render = () => draw(views, calibration);
   const resize = new ResizeObserver(render);
   let frame = null;
 
