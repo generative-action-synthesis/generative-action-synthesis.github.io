@@ -1,35 +1,12 @@
-const page = document.documentElement;
-const themeToggle = document.querySelector(".theme-toggle");
-const themeChoices = themeToggle.querySelectorAll("button");
-const themeColor = document.querySelector('meta[name="theme-color"]');
-
-function updateThemeControl() {
-  const theme = page.dataset.theme || "light";
-  for (const choice of themeChoices) {
-    choice.setAttribute("aria-pressed", String(choice.dataset.themeChoice === theme));
-  }
-  themeColor.content = getComputedStyle(page).getPropertyValue("--background").trim();
-}
-
-updateThemeControl();
-themeToggle.hidden = false;
-for (const choice of themeChoices) {
-  choice.addEventListener("click", () => {
-    const theme = choice.dataset.themeChoice;
-    page.dataset.theme = theme;
-    updateThemeControl();
-    try {
-      localStorage.setItem("gas-pixel-theme", theme);
-    } catch {
-      // Keep the selected theme for this page when storage is unavailable.
-    }
-  });
-}
-
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const demo = document.querySelector("#demo");
 let resumeDemo = !reducedMotion.matches;
-const demoObserver = new IntersectionObserver(([entry]) => {
+
+demo.addEventListener("timeupdate", () => {
+  demo.parentElement.classList.toggle("is-playing-film", demo.currentTime >= 3.2);
+});
+
+new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting && resumeDemo) {
     resumeDemo = false;
     demo.play().catch(() => {});
@@ -37,87 +14,59 @@ const demoObserver = new IntersectionObserver(([entry]) => {
     resumeDemo = true;
     demo.pause();
   }
-}, { threshold: .12 });
-demoObserver.observe(demo);
+}, { threshold: .12 }).observe(demo);
 
-const chapterLinks = [...document.querySelectorAll(".chapter-links a")];
-const chapterObserver = new IntersectionObserver((entries) => {
-  const current = entries.find((entry) => entry.isIntersecting);
-  if (!current) return;
-  for (const link of chapterLinks) {
-    if (link.hash === `#${current.target.id}`) link.setAttribute("aria-current", "location");
+const chapters = Array.from(document.querySelectorAll(".chapter-links a"), (link) => ({
+  link,
+  section: document.querySelector(link.hash),
+}));
+const navigation = document.querySelector(".section-nav");
+
+function updateChapter() {
+  const readingLine = navigation.getBoundingClientRect().bottom + 84;
+  const current = chapters.findLast(({ section }) => section.getBoundingClientRect().top < readingLine);
+  for (const { link } of chapters) {
+    if (link === current?.link) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-}, { rootMargin: "-16% 0px -72% 0px" });
-for (const link of chapterLinks) chapterObserver.observe(document.querySelector(link.hash));
+}
 
-const pipeline = document.querySelector("[data-pipeline]");
-const pipelineSteps = [...pipeline.querySelectorAll("[data-stage]")];
-const pipelinePanels = [...pipeline.querySelectorAll("img")];
-let pipelineTimers = [];
-function showPipeline(step) {
-  pipeline.dataset.active = String(step);
-  pipelineSteps.forEach((button) => {
-    button.setAttribute("aria-pressed", String(Number(button.dataset.stage) === step));
-  });
-  pipelinePanels.forEach((panel, index) => {
-    panel.classList.toggle("revealed", index < step);
+let chapterUpdate = null;
+function scheduleChapterUpdate() {
+  if (chapterUpdate !== null) return;
+  chapterUpdate = requestAnimationFrame(() => {
+    chapterUpdate = null;
+    updateChapter();
   });
 }
-
-function stopPipeline() {
-  pipelineTimers.forEach(clearTimeout);
-  pipelineTimers = [];
-}
-
-function playPipeline() {
-  stopPipeline();
-  showPipeline(1);
-  pipelineTimers = [setTimeout(() => showPipeline(2), 1450), setTimeout(() => showPipeline(3), 2900)];
-}
-
-showPipeline(reducedMotion.matches ? 3 : 1);
-pipeline.querySelector(".pipeline-controls").hidden = false;
-const pipelineObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  pipelineObserver.disconnect();
-  if (!reducedMotion.matches) playPipeline();
-}, { threshold: .18 });
-pipelineObserver.observe(pipeline);
-
-pipelineSteps.forEach((button) => button.addEventListener("click", () => {
-  pipelineObserver.disconnect();
-  stopPipeline();
-  showPipeline(Number(button.dataset.stage));
-}));
-pipeline.querySelector("[data-pipeline-replay]").addEventListener("click", () => {
-  pipelineObserver.disconnect();
-  if (reducedMotion.matches) showPipeline(3);
-  else playPipeline();
-});
+window.addEventListener("scroll", scheduleChapterUpdate, { passive: true });
+window.addEventListener("resize", scheduleChapterUpdate);
+updateChapter();
 
 for (const gallery of document.querySelectorAll(".task-gallery")) {
-  const strip = gallery.querySelector(".task-strip");
-  const cards = [...strip.querySelectorAll("[data-task]")];
-  const previous = gallery.querySelector('[data-gallery-direction="-1"]');
-  const next = gallery.querySelector('[data-gallery-direction="1"]');
-  function syncNavigation() {
-    previous.disabled = strip.scrollLeft < 2;
-    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
-  }
-
-  for (const button of [previous, next]) {
-    button.addEventListener("click", () => {
-      const step = cards[1].offsetLeft - cards[0].offsetLeft;
-      strip.scrollBy({
-        left: Number(button.dataset.galleryDirection) * step,
-        behavior: reducedMotion.matches ? "instant" : "smooth",
-      });
+  const picker = gallery.querySelector(".task-picker");
+  picker.setAttribute("role", "group");
+  const cards = [...gallery.querySelectorAll("[data-task]")];
+  for (const [index, card] of cards.entries()) {
+    card.id = `${gallery.id}-${card.dataset.task}`;
+    card.hidden = index !== 0;
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.textContent = card.querySelector("h4").textContent;
+    choice.setAttribute("aria-pressed", String(index === 0));
+    choice.setAttribute("aria-controls", card.id);
+    choice.addEventListener("click", () => {
+      for (const panel of cards) {
+        panel.hidden = panel !== card;
+        if (panel.hidden) panel.querySelectorAll("video").forEach((video) => video.pause());
+      }
+      for (const button of picker.children) {
+        button.setAttribute("aria-pressed", String(button === choice));
+      }
     });
+    picker.append(choice);
   }
-  strip.addEventListener("scroll", syncNavigation, { passive: true });
-  new ResizeObserver(syncNavigation).observe(strip);
-  syncNavigation();
+  picker.hidden = false;
 }
 
 for (const button of document.querySelectorAll("[data-play-replay]")) {
@@ -127,4 +76,48 @@ for (const button of document.querySelectorAll("[data-play-replay]")) {
       video.play().catch(() => {});
     }
   });
+}
+
+const citationButton = document.querySelector("[data-copy-citation]");
+const copyStatus = document.querySelector("[data-copy-status]");
+if (navigator.clipboard?.writeText) {
+  citationButton.hidden = false;
+  citationButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector("#citation").textContent);
+      citationButton.textContent = "Copied";
+      copyStatus.textContent = "BibTeX copied to the clipboard";
+    } catch {
+      copyStatus.textContent = "Select the BibTeX text to copy it manually";
+    }
+  });
+}
+
+const methodVideo = document.querySelector("#method-video");
+const methodControls = document.querySelector(".method-controls");
+const methodPlay = document.querySelector("[data-method-play]");
+const methodFullscreen = document.querySelector("[data-method-fullscreen]");
+methodControls.hidden = false;
+methodVideo.controls = false;
+methodFullscreen.hidden = !document.fullscreenEnabled || !methodVideo.requestFullscreen;
+
+function updateMethodPlay() {
+  methodPlay.textContent = methodVideo.paused ? "Play animation" : "Pause animation";
+}
+for (const event of ["play", "pause", "ended"]) methodVideo.addEventListener(event, updateMethodPlay);
+
+methodPlay.addEventListener("click", () => {
+  if (methodVideo.paused) methodVideo.play().catch(() => {});
+  else methodVideo.pause();
+});
+methodFullscreen.addEventListener("click", () => methodVideo.requestFullscreen().catch(() => {}));
+
+if (!reducedMotion.matches) {
+  const methodObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      methodObserver.disconnect();
+      methodVideo.play().catch(() => {});
+    }
+  }, { threshold: .85 });
+  methodObserver.observe(methodVideo);
 }

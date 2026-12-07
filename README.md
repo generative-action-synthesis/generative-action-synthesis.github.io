@@ -1,6 +1,6 @@
 # Generative Action Synthesis
 
-Static project website with an autoplaying demo, a URDF-derived contact illustration, and task galleries for robot replay and autonomous policy rollouts. Serve the repository root to preview it locally.
+Static project website with an autoplaying demo, a URDF-derived contact illustration, and full-width video comparisons. The Method section plays the supplied GAS pipeline animation. Serve the repository root to preview it locally.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -22,4 +22,4 @@ Check the pinch and sample the approach in MuJoCo using the source URDF:
 uv run --no-project --with mujoco --with scipy python tools/check-contact.py /path/to/robot_capsule_soft_docking.urdf assets/contact-pose.json
 ```
 
-The site vendors Three.js 0.187.0, with its MIT license in `vendor/three/LICENSE`.
+The site vendors Three.js 0.187.0, with its MIT license in `vendor/three/LICENSE`. Inter is bundled under the SIL Open Font License in `assets/fonts/inter-OFL.txt`.

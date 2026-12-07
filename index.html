@@ -4,42 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Generative Action Synthesis learns to infer robot joint commands from kinematic glove demonstrations for dexterous manipulation.">
-  <meta name="theme-color" content="#f1f4f6">
-  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f8">
+  <meta name="color-scheme" content="light">
   <meta property="og:title" content="Generative Action Synthesis">
   <meta property="og:description" content="Action synthesis turns glove data into autonomous robot skills.">
-  <meta property="og:image" content="assets/overview.jpg">
+  <meta property="og:image" content="assets/project-film.jpg">
   <title>Generative Action Synthesis</title>
-  <link rel="icon" href="assets/icon.png?v=gas-pump" type="image/png">
-  <script>
-    try {
-      if (localStorage.getItem("gas-pixel-theme") === "dark") {
-        document.documentElement.dataset.theme = "dark";
-      }
-    } catch {
-      // The theme control also works when browser storage is unavailable.
-    }
-  </script>
-  <link rel="stylesheet" href="styles.css?v=pinch-2">
-  <script defer src="script.js?v=pinch"></script>
+  <link rel="stylesheet" href="styles.css?v=film-5">
+  <script defer src="script.js?v=film-4"></script>
   <script type="module" src="simulation.js?v=pinch-2"></script>
 </head>
 <body>
-  <a class="skip-link" href="#contact">Skip to project content</a>
+  <a class="skip-link" href="#abstract">Skip to project content</a>
   <header class="film-hero" id="top">
-    <video id="demo" class="hero-video" controls muted loop playsinline preload="metadata" poster="assets/overview.jpg" aria-label="Full GAS project demo">
-      <source src="media/overview.mp4" type="video/mp4">
-      <a href="media/overview.mp4">Download the project demo</a>
+    <video id="demo" class="hero-video" controls muted loop playsinline preload="metadata" poster="assets/project-film.jpg" aria-label="Full GAS project demo">
+      <source src="media/project-film.mp4" type="video/mp4">
+      <a href="media/project-film.mp4">Download the project demo</a>
     </video>
-    <div class="wrap topbar">
-      <a class="brand" href="#top" aria-label="GAS home"><img class="brand-mark" src="assets/icon.png?v=gas-pump" width="26" height="26" alt=""><span>GAS</span></a>
-      <div class="theme-toggle" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
     <div class="film-copy">
-      <h1>Generative<br>Action Synthesis</h1>
+      <h1>Generative Action Synthesis</h1>
       <p class="tagline">we transfer human kinematic data to <span>executable robot action</span></p>
     </div>
   </header>
@@ -52,301 +35,335 @@
       <li><a href="https://mpan31415.github.io/" target="_blank" rel="noopener">Jiahe Pan</a><sup>1</sup></li>
       <li><a href="https://openreview.net/profile?id=~Andr%C3%A9_Gon%C3%A7alves_Gomes1" target="_blank" rel="noopener">André Gonçalves Gomes</a><sup>1</sup></li>
       <li><a href="https://xiaowenqiu.github.io/" target="_blank" rel="noopener">Xiaowen Qiu</a><sup>1</sup></li>
-      <li><a href="https://pculbertson.github.io/" target="_blank" rel="noopener">Preston Culbertson</a><sup>2</sup></li>
-      <li><a href="https://zhenjiaxu.com/" target="_blank" rel="noopener">Zhenjia Xu</a><sup>1</sup></li>
+      <li><a href="https://pculbertson.github.io/" target="_blank" rel="noopener">Preston Culbertson</a><sup>2†</sup></li>
+      <li><a href="https://zhenjiaxu.com/" target="_blank" rel="noopener">Zhenjia Xu</a><sup>1†</sup></li>
     </ul>
     <p class="author-affiliations">
       <span><sup>1</sup> Genesis AI</span>
       <span><sup>2</sup> Cornell University</span>
       <span><sup>3</sup> Carnegie Mellon University</span>
     </p>
-    <p class="author-note">* Equal contribution</p>
-    <button class="paper-button" type="button" disabled>Paper</button>
+    <p class="author-note"><span>* Equal contribution</span><span>† Equal advising</span></p>
   </div>
 
   <nav class="section-nav" aria-label="Project chapters">
     <div class="wrap chapter-links">
-      <a href="#top" aria-current="location">Demo</a>
-      <a href="#contact">Contact model</a>
-      <a href="#overview">The missing action</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#human-robot-data">Human Data and Robot Data</a>
       <a href="#method">Method</a>
-      <a href="#replay">Open-loop replay</a>
-      <a href="#policies">Policy rollouts</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#more-tasks">More Tasks</a>
+      <a href="#bibtex">BibTeX</a>
     </div>
   </nav>
 
   <main class="article-content">
-    <section class="wrap chapter contact" id="contact">
-      <div class="chapter-heading">
-        <h2>What changes at contact?</h2>
-        <p>The recorded pose stops at contact. The robot command can still target more finger closure.</p>
-      </div>
-      <div class="contact-views">
-        <figure class="contact-view">
-          <figcaption><h3>Copied hand state</h3><span>Target follows the recorded pose</span></figcaption>
-          <canvas tabindex="0" aria-label="Rotatable 3D Tianji wrist and Wuji Hand v1 showing a copied hand state" data-contact-view="state"></canvas>
-        </figure>
-        <figure class="contact-view">
-          <figcaption><h3>State + action</h3><span>Light overlay shows additional commanded closure</span></figcaption>
-          <canvas tabindex="0" aria-label="Rotatable 3D Tianji wrist and Wuji Hand v1 with a translucent commanded target" data-contact-view="action"></canvas>
-        </figure>
-      </div>
-      <div class="contact-tools">
-        <button type="button" data-contact-play disabled>Play grasp</button>
-        <label for="contact-phase">Grasp progress</label>
-        <input id="contact-phase" type="range" min="0" max="100" value="100" disabled>
-        <button type="button" data-contact-reset disabled>Reset view</button>
-      </div>
-      <p class="contact-note" data-contact-status>Tianji + Wuji Hand v1. Dots mark thumb and index contact checked in MuJoCo. Drag either view to rotate both.</p>
+    <section class="wrap chapter reading" id="abstract">
+      <h2>Abstract</h2>
+      <p>Motion-capture gloves make hand demonstrations easy to collect, but they record only how the hand moves. At contact, the joint commands that sustain a grasp can differ from the observed pose. Generative Action Synthesis learns this difference from robot teleoperation, then uses it to label glove demonstrations with robot actions. These labels improve open-loop replay and let us train autonomous policies for new tasks from glove data.</p>
     </section>
 
-    <section class="wrap chapter overview" id="overview">
+    <section class="wrap chapter" id="human-robot-data">
       <div class="chapter-heading">
-        <h2>The missing action</h2>
-        <p>glove data captures motion</p>
-        <p>we synthesize the commands that secure the grasp</p>
+        <h2>Human Data and Robot Data</h2>
+        <p>Glove data records hand motion. Robot teleoperation also records the commands that drive it.</p>
       </div>
-      <div class="media-frame">
+      <figure class="wide-media">
         <video controls playsinline muted preload="none" poster="assets/teleop-glove.jpg" aria-label="Teleoperation and glove data comparison with synchronized finger-closure traces">
           <source src="media/teleop-glove.mp4" type="video/mp4">
         </video>
-      </div>
+        <figcaption>At contact, the robot’s measured pose stops changing while its commanded target continues to close.</figcaption>
+      </figure>
+      <section class="contact" id="contact">
+        <div class="chapter-heading">
+          <h3>What changes at contact?</h3>
+          <p>A command can target further closure after the fingers touch the object.</p>
+        </div>
+        <div class="contact-views">
+          <figure class="contact-view">
+            <figcaption><h4>Copied hand state</h4><span>Target follows the recorded pose</span></figcaption>
+            <canvas tabindex="0" aria-label="Rotatable 3D Tianji wrist and Wuji Hand v1 showing a copied hand state" data-contact-view="state"></canvas>
+          </figure>
+          <figure class="contact-view">
+            <figcaption><h4>State + action</h4><span>Light overlay shows additional commanded closure</span></figcaption>
+            <canvas tabindex="0" aria-label="Rotatable 3D Tianji wrist and Wuji Hand v1 with a translucent commanded target" data-contact-view="action"></canvas>
+          </figure>
+        </div>
+        <div class="contact-tools">
+          <button type="button" data-contact-play disabled>Play grasp</button>
+          <label for="contact-phase">Grasp progress</label>
+          <input id="contact-phase" type="range" min="0" max="100" value="100" disabled>
+          <button type="button" data-contact-reset disabled>Reset view</button>
+        </div>
+        <p class="contact-note" data-contact-status>Tianji + Wuji Hand v1. Dots mark thumb and index contact checked in MuJoCo. Drag either view to rotate both.</p>
+      </section>
     </section>
 
     <section class="wrap chapter" id="method">
       <div class="chapter-heading">
-        <h2>Action synthesis pipeline</h2>
+        <h2>Method</h2>
+        <p>Learn command residuals from teleoperation, label glove demonstrations, then train policies on the new labels.</p>
       </div>
-      <figure class="pipeline-figure" data-pipeline>
-        <div class="pipeline-controls" aria-label="Pipeline steps" hidden>
-          <button type="button" data-stage="1" aria-pressed="true">A · Learn</button>
-          <button type="button" data-stage="2" aria-pressed="false">B · Synthesize</button>
-          <button type="button" data-stage="3" aria-pressed="false">C · Train</button>
-          <button type="button" data-pipeline-replay>Replay steps</button>
-        </div>
-        <div class="pipeline-panels">
-          <img src="assets/pipeline-a.png" width="699" height="603" alt="A. Train action synthesis on teleoperation to predict the residual between commands and measured hand states.">
-          <img src="assets/pipeline-b.png" width="819" height="603" alt="B. Predict and add command residuals to label glove demonstrations.">
-          <img src="assets/pipeline-c.png" width="710" height="603" alt="C. Train a behavior-cloning policy on the synthesized action labels.">
+      <figure class="wide-media method-media">
+        <video id="method-video" controls muted playsinline preload="none" poster="assets/method.jpg" aria-label="Animated GAS pipeline showing learning, synthesis, and policy training">
+          <source src="media/gas-fig2.mp4" type="video/mp4">
+        </video>
+        <div class="method-controls" hidden>
+          <button type="button" aria-controls="method-video" data-method-play>Play animation</button>
+          <button type="button" aria-controls="method-video" data-method-fullscreen>Full screen</button>
         </div>
       </figure>
     </section>
 
-    <section class="wrap chapter task-gallery" id="replay">
-      <div class="chapter-heading">
-        <h2>Open-loop replay</h2>
-        <p>Same retargeted arm motion, different hand commands</p>
-      </div>
-      <div class="gallery-tools">
-        <div class="gallery-nav" aria-label="Open-loop replay task navigation">
-          <button type="button" data-gallery-direction="-1">Previous</button>
-          <button type="button" data-gallery-direction="1">Next</button>
+    <section class="wrap chapter" id="tasks">
+      <h2>Tasks</h2>
+      <section class="task-gallery" id="policies">
+        <div class="gallery-heading">
+          <h3>Policy rollouts</h3>
+          <p>Human demonstrations and the autonomous policies trained on them.</p>
         </div>
-      </div>
-      <div class="task-strip">
-        <article class="task-card" data-task="test-tube">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-state.jpg" aria-label="Test tube insertion replay using glove states">
-              <source src="media/tasks/test-tube-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-replay.jpg" aria-label="Test tube insertion replay using synthesized actions">
-              <source src="media/tasks/test-tube-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>Test tube insertion</h3><button type="button" data-play-replay aria-label="Play both replay clips for Test tube insertion">Play both</button></div>
-            <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="mug-rim">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-state.jpg" aria-label="Mug-rim grasp replay using glove states">
-              <source src="media/tasks/mug-rim-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg" aria-label="Mug-rim grasp replay using synthesized actions">
-              <source src="media/tasks/mug-rim-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>Mug-rim grasp</h3><button type="button" data-play-replay aria-label="Play both replay clips for Mug-rim grasp">Play both</button></div>
-            <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="towel">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/towel-state.jpg" aria-label="Towel folding replay using glove states">
-              <source src="media/tasks/towel-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/towel-replay.jpg" aria-label="Towel folding replay using synthesized actions">
-              <source src="media/tasks/towel-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>Towel folding</h3><button type="button" data-play-replay aria-label="Play both replay clips for Towel folding">Play both</button></div>
-            <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="bottle-cap">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-state.jpg" aria-label="Cap twisting replay using glove states">
-              <source src="media/tasks/bottle-cap-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-replay.jpg" aria-label="Cap twisting replay using synthesized actions">
-              <source src="media/tasks/bottle-cap-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>Cap twisting</h3><button type="button" data-play-replay aria-label="Play both replay clips for Cap twisting">Play both</button></div>
-            <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="cube">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/cube-state.jpg" aria-label="Rubik’s cube manipulation replay using glove states">
-              <source src="media/tasks/cube-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg" aria-label="Rubik’s cube manipulation replay using synthesized actions">
-              <source src="media/tasks/cube-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>Rubik’s cube manipulation</h3><button type="button" data-play-replay aria-label="Play both replay clips for Rubik’s cube manipulation">Play both</button></div>
-            <p>Brace the cube with one hand and use the other to turn a layer.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="usb">
-          <figure>
-            <figcaption class="replay-state">Glove state</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/usb-state.jpg" aria-label="USB unplugging replay using glove states">
-              <source src="media/tasks/usb-state.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption class="replay-action">Synthesized action</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/usb-replay.jpg" aria-label="USB unplugging replay using synthesized actions">
-              <source src="media/tasks/usb-replay.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <div class="task-title"><h3>USB unplugging</h3><button type="button" data-play-replay aria-label="Play both replay clips for USB unplugging">Play both</button></div>
-            <p>Pinch the connector housing and pull it away from the port.</p>
-          </div>
-        </article>
-      </div>
+        <div class="task-picker" aria-label="Policy rollouts task selection" hidden></div>
+        <div class="task-strip">
+          <article class="task-card" data-task="test-tube">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-human.jpg" aria-label="Test tube insertion human demonstration">
+                  <source src="media/tasks/test-tube-human.mp4" type="video/mp4">
+                </video>
+                <figcaption>Human demonstration</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-policy.jpg" aria-label="Test tube insertion robot execution">
+                  <source src="media/tasks/test-tube-policy.mp4" type="video/mp4">
+                </video>
+                <figcaption>Autonomous policy · 1×</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <h4>Test tube insertion</h4>
+              <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="mug-rim">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-human.jpg" aria-label="Mug-rim grasp human demonstration">
+                  <source src="media/tasks/mug-rim-human.mp4" type="video/mp4">
+                </video>
+                <figcaption>Human demonstration</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-policy.jpg" aria-label="Mug-rim grasp robot execution">
+                  <source src="media/tasks/mug-rim-policy.mp4" type="video/mp4">
+                </video>
+                <figcaption>Autonomous policy · 1×</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <h4>Mug-rim grasp</h4>
+              <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="towel">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/towel-human.jpg" aria-label="Towel folding human demonstration">
+                  <source src="media/tasks/towel-human.mp4" type="video/mp4">
+                </video>
+                <figcaption>Human demonstration</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/towel-policy.jpg" aria-label="Towel folding robot execution">
+                  <source src="media/tasks/towel-policy.mp4" type="video/mp4">
+                </video>
+                <figcaption>Autonomous policy · 1×</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <h4>Towel folding</h4>
+              <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="bottle-cap">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-human.jpg" aria-label="Cap twisting human demonstration">
+                  <source src="media/tasks/bottle-cap-human.mp4" type="video/mp4">
+                </video>
+                <figcaption>Human demonstration</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-policy.jpg" aria-label="Cap twisting robot execution">
+                  <source src="media/tasks/bottle-cap-policy.mp4" type="video/mp4">
+                </video>
+                <figcaption>Autonomous policy · 1×</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <h4>Cap twisting</h4>
+              <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="task-gallery" id="replay">
+        <div class="gallery-heading">
+          <h3>Open-loop replay</h3>
+          <p>Same retargeted arm motion, with two sets of hand commands.</p>
+        </div>
+        <div class="task-picker" aria-label="Open-loop replay task selection" hidden></div>
+        <div class="task-strip">
+          <article class="task-card" data-task="test-tube">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-state.jpg" aria-label="Test tube insertion replay using glove states">
+                  <source src="media/tasks/test-tube-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-replay.jpg" aria-label="Test tube insertion replay using synthesized actions">
+                  <source src="media/tasks/test-tube-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>Test tube insertion</h4><button type="button" data-play-replay aria-label="Play both replay clips for Test tube insertion">Play both</button></div>
+              <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="mug-rim">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-state.jpg" aria-label="Mug-rim grasp replay using glove states">
+                  <source src="media/tasks/mug-rim-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg" aria-label="Mug-rim grasp replay using synthesized actions">
+                  <source src="media/tasks/mug-rim-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>Mug-rim grasp</h4><button type="button" data-play-replay aria-label="Play both replay clips for Mug-rim grasp">Play both</button></div>
+              <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="towel">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/towel-state.jpg" aria-label="Towel folding replay using glove states">
+                  <source src="media/tasks/towel-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/towel-replay.jpg" aria-label="Towel folding replay using synthesized actions">
+                  <source src="media/tasks/towel-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>Towel folding</h4><button type="button" data-play-replay aria-label="Play both replay clips for Towel folding">Play both</button></div>
+              <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="bottle-cap">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-state.jpg" aria-label="Cap twisting replay using glove states">
+                  <source src="media/tasks/bottle-cap-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-replay.jpg" aria-label="Cap twisting replay using synthesized actions">
+                  <source src="media/tasks/bottle-cap-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>Cap twisting</h4><button type="button" data-play-replay aria-label="Play both replay clips for Cap twisting">Play both</button></div>
+              <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="cube">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/cube-state.jpg" aria-label="Rubik’s cube manipulation replay using glove states">
+                  <source src="media/tasks/cube-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg" aria-label="Rubik’s cube manipulation replay using synthesized actions">
+                  <source src="media/tasks/cube-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>Rubik’s cube manipulation</h4><button type="button" data-play-replay aria-label="Play both replay clips for Rubik’s cube manipulation">Play both</button></div>
+              <p>Brace the cube with one hand and use the other to turn a layer.</p>
+            </div>
+          </article>
+          <article class="task-card" data-task="usb">
+            <div class="task-pair">
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/usb-state.jpg" aria-label="USB unplugging replay using glove states">
+                  <source src="media/tasks/usb-state.mp4" type="video/mp4">
+                </video>
+                <figcaption>Glove state</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="none" poster="assets/tasks/usb-replay.jpg" aria-label="USB unplugging replay using synthesized actions">
+                  <source src="media/tasks/usb-replay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Synthesized action</figcaption>
+              </figure>
+            </div>
+            <div class="task-caption">
+              <div class="task-title"><h4>USB unplugging</h4><button type="button" data-play-replay aria-label="Play both replay clips for USB unplugging">Play both</button></div>
+              <p>Pinch the connector housing and pull it away from the port.</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </section>
 
-    <section class="wrap chapter task-gallery" id="policies">
+    <section class="wrap chapter" id="more-tasks">
       <div class="chapter-heading">
-        <h2>Policy rollouts</h2>
-        <p>action synthesis turns glove data into autonomous robot skills</p>
+        <h2>More Tasks</h2>
+        <p>Autonomous packaging. The robot places the items, sets down the scanner, closes and tapes the box, then applies the label.</p>
       </div>
-      <div class="gallery-tools">
-        <div class="gallery-nav" aria-label="Policy rollouts task navigation">
-          <button type="button" data-gallery-direction="-1">Previous</button>
-          <button type="button" data-gallery-direction="1">Next</button>
-        </div>
+      <figure class="wide-media">
+        <video controls playsinline muted preload="none" poster="assets/packaging.jpg" aria-label="Autonomous packaging, with an inset showing the human training demonstration">
+          <source src="media/packaging.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </section>
+
+    <section class="wrap chapter reading" id="bibtex">
+      <div class="citation-heading">
+        <h2>BibTeX</h2>
+        <button type="button" data-copy-citation hidden>Copy BibTeX</button>
       </div>
-      <div class="task-strip">
-        <article class="task-card" data-task="test-tube">
-          <figure>
-            <figcaption>Human demonstration</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-human.jpg" aria-label="Test tube insertion human demonstration">
-              <source src="media/tasks/test-tube-human.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption data-robot-label>Autonomous BC · 1×</figcaption>
-            <video data-robot controls muted playsinline preload="none" poster="assets/tasks/test-tube-policy.jpg" aria-label="Test tube insertion robot execution">
-              <source src="media/tasks/test-tube-policy.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <h3>Test tube insertion</h3>
-            <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="mug-rim">
-          <figure>
-            <figcaption>Human demonstration</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-human.jpg" aria-label="Mug-rim grasp human demonstration">
-              <source src="media/tasks/mug-rim-human.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption data-robot-label>Autonomous BC · 1×</figcaption>
-            <video data-robot controls muted playsinline preload="none" poster="assets/tasks/mug-rim-policy.jpg" aria-label="Mug-rim grasp robot execution">
-              <source src="media/tasks/mug-rim-policy.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <h3>Mug-rim grasp</h3>
-            <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="towel">
-          <figure>
-            <figcaption>Human demonstration</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/towel-human.jpg" aria-label="Towel folding human demonstration">
-              <source src="media/tasks/towel-human.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption data-robot-label>Autonomous BC · 1×</figcaption>
-            <video data-robot controls muted playsinline preload="none" poster="assets/tasks/towel-policy.jpg" aria-label="Towel folding robot execution">
-              <source src="media/tasks/towel-policy.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <h3>Towel folding</h3>
-            <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
-          </div>
-        </article>
-        <article class="task-card" data-task="bottle-cap">
-          <figure>
-            <figcaption>Human demonstration</figcaption>
-            <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-human.jpg" aria-label="Cap twisting human demonstration">
-              <source src="media/tasks/bottle-cap-human.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <figure>
-            <figcaption data-robot-label>Autonomous BC · 1×</figcaption>
-            <video data-robot controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-policy.jpg" aria-label="Cap twisting robot execution">
-              <source src="media/tasks/bottle-cap-policy.mp4" type="video/mp4">
-            </video>
-          </figure>
-          <div class="task-caption">
-            <h3>Cap twisting</h3>
-            <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
-          </div>
-        </article>
-      </div>
+      <pre><code id="citation">@unpublished{hsieh_gas,
+  title  = {Generative Action Synthesis: Inferring Robot Actions from Kinematic Demonstrations},
+  author = {Hsieh, Elvis and Hsieh, Wen-Han and Wang, Zu and Pan, Jiahe and Gomes, Andr{\'e} Gon{\c{c}}alves and Qiu, Xiaowen and Culbertson, Preston and Xu, Zhenjia},
+  note   = {Manuscript}
+}</code></pre>
+      <span class="sr-only" data-copy-status role="status"></span>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap">
-      <a class="brand" href="#top"><img class="brand-mark" src="assets/icon.png?v=gas-pump" width="26" height="26" alt=""><span>Generative Action Synthesis</span></a>
-    </div>
-  </footer>
+  <footer class="wrap footer"><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
