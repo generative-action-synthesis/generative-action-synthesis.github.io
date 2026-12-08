@@ -2,6 +2,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const demo = document.querySelector("#demo");
 let resumeDemo = !reducedMotion.matches;
 
+demo.addEventListener("playing", () => demo.parentElement.classList.add("has-played"), { once: true });
+
 new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting && resumeDemo) {
     resumeDemo = false;
