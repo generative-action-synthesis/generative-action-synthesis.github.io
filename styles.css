@@ -36,11 +36,11 @@ a { color: inherit; }
   right: 17px;
   bottom: clamp(33px, 7vh, 75px);
   pointer-events: none;
-  text-shadow: 0 1px 16px #090b0e, 0 2px 5px #090b0e;
+  font-weight: 400;
   transition: opacity .4s ease;
 }
 .is-playing-film .film-copy { opacity: 0; }
-h1 { max-width: 18ch; font-size: clamp(2.1rem, 5.65vw, 6.3rem); font-weight: 450; line-height: .98; letter-spacing: -.058em; }
+h1 { max-width: 18ch; font-size: clamp(2.1rem, 5.65vw, 6.3rem); font-weight: 400; line-height: .98; letter-spacing: -.058em; }
 .tagline { max-width: 42ch; margin-top: 12px; font-size: clamp(.82rem, 1.45vw, 1.15rem); line-height: 1.4; }
 .tagline span { white-space: nowrap; }
 .title-block { padding-top: clamp(22px, 4.4vw, 52px); padding-bottom: clamp(19px, 3vw, 31px); text-align: center; }
