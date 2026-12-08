@@ -8,18 +8,18 @@
   <meta name="color-scheme" content="light">
   <meta property="og:title" content="Generative Action Synthesis: Inferring Robot Actions from Kinematic Demonstrations">
   <meta property="og:description" content="Action synthesis turns glove data into autonomous robot skills.">
-  <meta property="og:image" content="assets/project-film.jpg">
+  <meta property="og:image" content="assets/project-film.jpg?v=white-replay">
   <title>Generative Action Synthesis: Inferring Robot Actions from Kinematic Demonstrations</title>
-  <link rel="stylesheet" href="styles.css?v=official-1">
+  <link rel="stylesheet" href="styles.css?v=white-replay">
   <script defer src="script.js?v=sunday-2"></script>
   <script type="module" src="simulation.js?v=official-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#abstract">Skip to project content</a>
   <header class="film-hero" id="top">
-    <video id="demo" class="hero-video" controls muted loop playsinline preload="metadata" poster="assets/project-film.jpg" aria-label="Full GAS project demo">
-      <source src="media/project-film.mp4" type="video/mp4">
-      <a href="media/project-film.mp4">Download the project demo</a>
+    <video id="demo" class="hero-video" controls muted loop playsinline preload="metadata" poster="assets/project-film.jpg?v=white-replay" aria-label="Full GAS project demo">
+      <source src="media/project-film.mp4?v=white-replay" type="video/mp4">
+      <a href="media/project-film.mp4?v=white-replay">Download the project demo</a>
     </video>
   </header>
 
@@ -214,11 +214,11 @@
           </article>
         </div>
       </section>
-      <section class="task-gallery carousel" id="replay" data-layout="side-by-side" aria-roledescription="carousel" aria-labelledby="replay-heading">
+      <section class="task-gallery carousel" id="replay" data-layout="stacked" aria-roledescription="carousel" aria-labelledby="replay-heading">
         <div class="carousel-head">
           <div class="gallery-heading">
             <h3 id="replay-heading">Open-loop replay</h3>
-            <p>Same retargeted arm motion, with two sets of hand commands.</p>
+            <p>The same arm motion plays in sync. Glove state is on top and synthesized action is below.</p>
           </div>
           <div class="carousel-controls" hidden>
             <button type="button" data-carousel-prev aria-label="Previous task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -228,17 +228,10 @@
         <div class="carousel-track" role="group" tabindex="0" aria-label="Open-loop replay tasks">
           <article class="task-card" data-task="test-tube" aria-roledescription="slide" aria-label="1 of 6: Test tube insertion">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-state.jpg" aria-label="Test tube insertion replay using glove states">
-                  <source src="media/tasks/test-tube-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-replay.jpg?v=hd-stack" aria-label="Test tube insertion, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/test-tube-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/test-tube-replay.jpg" aria-label="Test tube insertion replay using synthesized actions">
-                  <source src="media/tasks/test-tube-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>Test tube insertion</h4>
@@ -246,17 +239,10 @@
           </article>
           <article class="task-card" data-task="mug-rim" aria-roledescription="slide" aria-label="2 of 6: Mug-rim grasp">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-state.jpg" aria-label="Mug-rim grasp replay using glove states">
-                  <source src="media/tasks/mug-rim-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg?v=hd-stack" aria-label="Mug-rim grasp, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/mug-rim-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg" aria-label="Mug-rim grasp replay using synthesized actions">
-                  <source src="media/tasks/mug-rim-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>Mug-rim grasp</h4>
@@ -264,17 +250,10 @@
           </article>
           <article class="task-card" data-task="towel" aria-roledescription="slide" aria-label="3 of 6: Towel folding">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/towel-state.jpg" aria-label="Towel folding replay using glove states">
-                  <source src="media/tasks/towel-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/towel-replay.jpg?v=hd-stack" aria-label="Towel folding, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/towel-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/towel-replay.jpg" aria-label="Towel folding replay using synthesized actions">
-                  <source src="media/tasks/towel-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>Towel folding</h4>
@@ -282,17 +261,10 @@
           </article>
           <article class="task-card" data-task="bottle-cap" aria-roledescription="slide" aria-label="4 of 6: Cap twisting">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-state.jpg" aria-label="Cap twisting replay using glove states">
-                  <source src="media/tasks/bottle-cap-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-replay.jpg?v=hd-stack" aria-label="Cap twisting, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/bottle-cap-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/bottle-cap-replay.jpg" aria-label="Cap twisting replay using synthesized actions">
-                  <source src="media/tasks/bottle-cap-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>Cap twisting</h4>
@@ -300,17 +272,10 @@
           </article>
           <article class="task-card" data-task="cube" aria-roledescription="slide" aria-label="5 of 6: Rubik’s cube manipulation">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/cube-state.jpg" aria-label="Rubik’s cube manipulation replay using glove states">
-                  <source src="media/tasks/cube-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg?v=hd-stack" aria-label="Rubik’s cube manipulation, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/cube-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg" aria-label="Rubik’s cube manipulation replay using synthesized actions">
-                  <source src="media/tasks/cube-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>Rubik’s cube manipulation</h4>
@@ -318,17 +283,10 @@
           </article>
           <article class="task-card" data-task="usb" aria-roledescription="slide" aria-label="6 of 6: USB unplugging">
             <div class="task-pair">
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/usb-state.jpg" aria-label="USB unplugging replay using glove states">
-                  <source src="media/tasks/usb-state.mp4" type="video/mp4">
+              <figure class="task-clip replay-stack">
+                <video controls muted playsinline preload="none" poster="assets/tasks/usb-replay.jpg?v=hd-stack" aria-label="USB unplugging, synchronized replay with glove state above and synthesized action below">
+                  <source src="media/tasks/usb-replay.mp4?v=hd-stack" type="video/mp4">
                 </video>
-                <span class="clip-tag">Glove state</span>
-              </figure>
-              <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/usb-replay.jpg" aria-label="USB unplugging replay using synthesized actions">
-                  <source src="media/tasks/usb-replay.mp4" type="video/mp4">
-                </video>
-                <span class="clip-tag">Synthesized action</span>
               </figure>
             </div>
             <h4>USB unplugging</h4>
@@ -344,8 +302,8 @@
         <p>Autonomous packaging. The robot places the items, sets down the scanner, closes and tapes the box, then applies the label.</p>
       </div>
       <figure class="wide-media">
-        <video controls playsinline muted preload="none" poster="assets/packaging.jpg" aria-label="Autonomous packaging, with an inset showing the human training demonstration">
-          <source src="media/packaging.mp4" type="video/mp4">
+        <video controls playsinline muted preload="none" poster="assets/packaging.jpg?v=white-replay" aria-label="Autonomous packaging, with an inset showing the human training demonstration">
+          <source src="media/packaging.mp4?v=white-replay" type="video/mp4">
         </video>
       </figure>
     </section>
