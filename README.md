@@ -1,6 +1,6 @@
 # Generative Action Synthesis
 
-Static project website with an autoplaying demo, a URDF-derived contact illustration, and full-width video comparisons. The Method section plays the supplied GAS pipeline animation. Serve the repository root to preview it locally.
+Static project website with an autoplaying demo, an interactive MuJoCo replay of the mug grasp, and task carousels. The Method section plays the supplied GAS pipeline animation. Serve the repository root to preview it locally.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -8,9 +8,21 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 For GitHub Pages, use `generative-action-synthesis/generative-action-synthesis.github.io` and set the publishing source to the root of the `main` branch. The site needs no build step. All shown clips and models are bundled locally.
 
-The contact illustration uses the Tianji Marvin right wrist and Wuji Hand v1 visual geometry from `robot_capsule_soft_docking.urdf`. The interaction uses forward kinematics to show an illustrative pinch on a fixed test tube and the additional closure requested by the command. The two dots mark the thumb and index contact points from the original URDF collision meshes.
+"What changes at contact?" replays two MuJoCo rollouts of the Tianji Marvin + Wuji Hand mug grasp side by side: the glove state used as the action (the mug stays) and the synthesized action (the mug lifts). The blue overlay is the commanded hand pose and the dots are finger–mug contacts. These rollouts are illustrative: the synthesized action is the glove state plus a smoothed teleoperation residual, not the learned model's output. `simulation.js` plays `assets/mug-demo.json` and `assets/mug-demo.bin`, which `tools/build-mug-demo.py` exports from the simulation assets. That folder (`GAS_sim_assets/`, 45 MB) stays local and is git-ignored, so it is never published. To re-export:
 
-To re-export the model from the original URDF and its adjacent meshes, run:
+```sh
+uv run --no-project --with mujoco --with numpy --with fast-simplification python tools/build-mug-demo.py GAS_sim_assets assets --arm-meshes GAS_sim_assets/robot/official/marvin_m6_s_r_ccs_696_v4.0/meshes
+```
+
+The arm is drawn with Tianji's official full-detail meshes for the Marvin M6-S-R-CCS-696 V4.0, the variant whose joint geometry matches the simulation's arm. They come from [tianjizn/robot-assets](https://github.com/tianjizn/robot-assets/releases/tag/Marvin_Dual-arm_URDF) under CC BY 4.0 and are credited in the site footer. The copy in `GAS_sim_assets/robot/` had a decimated base, link 1 and link 7. `--arm-meshes` swaps those official STLs in before export; robot meshes are not decimated. The Wuji Hand meshes are Wuji Technology's official ones ([wuji-hand-description](https://github.com/wuji-technology/wuji-hand-description), MIT). Without `--arm-meshes`, the export falls back to the meshes in the scene.
+
+A live mode is built but hidden: the `.live-tools` block in `index.html` carries `hidden`. When shown, "Run live in MuJoCo" runs the same grasp live in the visitor's browser with the official MuJoCo WebAssembly build (`@mujoco/mujoco` 4.1.0, Apache-2.0, vendored with its licence in `vendor/mujoco/`). It runs in a web worker (`mujoco-worker.js`) and downloads about 6.3 MB only when the button is pressed. Two simulations run side by side: the glove state as the action, and the glove state plus a chosen share of the synthesized residual (the slider; 100 % is the GAS rollout). The mug stays down up to about 85 % and lifts from about 92 %. In between, the outcome is sensitive to tiny numerical differences, in the original scene too. `tools/build-mug-sim.py` writes the self-contained scene and the rollout controls to `assets/mug-sim/`:
+
+```sh
+uv run --no-project --with mujoco --with numpy --with scipy --with trimesh python tools/build-mug-sim.py GAS_sim_assets assets/mug-sim
+```
+
+The earlier test-tube illustration (`assets/contact-model.json`, `contact-mesh.bin`, `contact-pose.json`, built from `robot_capsule_soft_docking.urdf`) is no longer shown on the page. Its tools remain below. To re-export that model from the original URDF and its adjacent meshes, run:
 
 ```sh
 uv run --no-project --with numpy --with trimesh --with fast-simplification python tools/build-contact-model.py /path/to/robot_capsule_soft_docking.urdf assets
@@ -22,4 +34,4 @@ Check the pinch and sample the approach in MuJoCo using the source URDF:
 uv run --no-project --with mujoco --with scipy python tools/check-contact.py /path/to/robot_capsule_soft_docking.urdf assets/contact-pose.json
 ```
 
-The site vendors Three.js 0.187.0, with its MIT license in `vendor/three/LICENSE`. Inter is bundled under the SIL Open Font License in `assets/fonts/inter-OFL.txt`.
+The site vendors Three.js 0.187.0, with its MIT license in `vendor/three/LICENSE`, plus two of its add-ons (`RoomEnvironment.js` for the studio lighting and `BufferGeometryUtils.js` for normals) in `vendor/three/addons/`, with their `three` import pointed at the local module. Inter is bundled under the SIL Open Font License in `assets/fonts/inter-OFL.txt`.
