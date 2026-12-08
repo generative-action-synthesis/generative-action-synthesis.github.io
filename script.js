@@ -2,7 +2,26 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const demo = document.querySelector("#demo");
 let resumeDemo = !reducedMotion.matches;
 
-demo.addEventListener("playing", () => demo.parentElement.classList.add("has-played"), { once: true });
+const demoTitle = document.querySelector(".film-copy");
+const titleHold = 3;
+const titleFade = 1.5;
+let titleFrame;
+
+function syncDemoTitle() {
+  cancelAnimationFrame(titleFrame);
+  const elapsed = demo.currentTime - titleHold;
+  const progress = Math.max(0, Math.min(1, elapsed / titleFade));
+  const eased = progress * progress * (3 - 2 * progress);
+  demoTitle.style.opacity = reducedMotion.matches ? Number(elapsed < 0) : 1 - eased;
+  if (!demo.paused && !demo.ended && progress < 1) {
+    titleFrame = requestAnimationFrame(syncDemoTitle);
+  }
+}
+
+for (const event of ["playing", "pause", "seeked", "loadedmetadata"]) {
+  demo.addEventListener(event, syncDemoTitle);
+}
+reducedMotion.addEventListener("change", syncDemoTitle);
 
 new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting && resumeDemo) {
