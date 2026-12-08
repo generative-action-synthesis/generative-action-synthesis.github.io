@@ -69,12 +69,25 @@ for (const gallery of document.querySelectorAll(".task-gallery")) {
   picker.hidden = false;
 }
 
-for (const button of document.querySelectorAll("[data-play-replay]")) {
-  button.addEventListener("click", () => {
-    for (const video of button.closest(".task-card").querySelectorAll("video")) {
-      video.currentTime = 0;
-      video.play().catch(() => {});
+const stackedReplay = window.matchMedia("(max-width: 760px)");
+for (const video of document.querySelectorAll(".replay-comparison video")) {
+  const widePoster = video.poster;
+  function updatePoster() {
+    video.poster = stackedReplay.matches ? video.dataset.stackedPoster : widePoster;
+  }
+  updatePoster();
+  stackedReplay.addEventListener("change", () => {
+    updatePoster();
+    const time = video.currentTime;
+    const resume = !video.paused;
+    if (time || resume) {
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = Math.min(time, video.duration);
+        if (resume) video.play().catch(() => {});
+      }, { once: true });
+      video.preload = "metadata";
     }
+    video.load();
   });
 }
 

@@ -129,3 +129,15 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) {
   .film-copy { transition: none; }
 }
+
+
+.replay-comparison video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 32 / 9;
+  object-fit: contain;
+  background: #090d10;
+}
+@media (max-width: 760px) {
+  .replay-comparison video { aspect-ratio: 8 / 9; }
+}
