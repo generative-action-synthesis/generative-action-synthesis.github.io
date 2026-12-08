@@ -2,10 +2,6 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const demo = document.querySelector("#demo");
 let resumeDemo = !reducedMotion.matches;
 
-demo.addEventListener("timeupdate", () => {
-  demo.parentElement.classList.toggle("is-playing-film", demo.currentTime >= 3.2);
-});
-
 new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting && resumeDemo) {
     resumeDemo = false;
