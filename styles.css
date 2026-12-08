@@ -39,7 +39,7 @@ a { color: inherit; }
   max-width: 90%;
   pointer-events: none;
 }
-.film-copy h1 { font-size: clamp(1.15rem, 2.5vw, 2.65rem); font-weight: 400; line-height: 1.08; letter-spacing: -.045em; }
+.film-copy h1 { font-size: clamp(1.5rem, 3.35vw, 3.5rem); font-weight: 400; line-height: 1.08; letter-spacing: -.045em; }
 .tagline { margin-top: 5px; font-size: clamp(.68rem, 1.12vw, .98rem); line-height: 1.35; }
 .tagline span { white-space: nowrap; }
 .title-block { padding-top: clamp(22px, 4.4vw, 52px); padding-bottom: clamp(19px, 3vw, 31px); text-align: center; }

@@ -3,7 +3,7 @@ const demo = document.querySelector("#demo");
 let resumeDemo = !reducedMotion.matches;
 
 const demoTitle = document.querySelector(".film-copy");
-const titleHold = 3;
+const titleHold = 5;
 const titleFade = 1.5;
 let titleFrame;
 
