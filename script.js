@@ -138,32 +138,3 @@ if (navigator.clipboard?.writeText) {
     }
   });
 }
-
-const methodVideo = document.querySelector("#method-video");
-const methodControls = document.querySelector(".method-controls");
-const methodPlay = document.querySelector("[data-method-play]");
-const methodFullscreen = document.querySelector("[data-method-fullscreen]");
-methodControls.hidden = false;
-methodVideo.controls = false;
-methodFullscreen.hidden = !document.fullscreenEnabled || !methodVideo.requestFullscreen;
-
-function updateMethodPlay() {
-  methodPlay.textContent = methodVideo.paused ? "Play animation" : "Pause animation";
-}
-for (const event of ["play", "pause", "ended"]) methodVideo.addEventListener(event, updateMethodPlay);
-
-methodPlay.addEventListener("click", () => {
-  if (methodVideo.paused) methodVideo.play().catch(() => {});
-  else methodVideo.pause();
-});
-methodFullscreen.addEventListener("click", () => methodVideo.requestFullscreen().catch(() => {}));
-
-if (!reducedMotion.matches) {
-  const methodObserver = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
-      methodObserver.disconnect();
-      methodVideo.play().catch(() => {});
-    }
-  }, { threshold: .85 });
-  methodObserver.observe(methodVideo);
-}

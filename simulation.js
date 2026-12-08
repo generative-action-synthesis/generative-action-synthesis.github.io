@@ -16,7 +16,6 @@ const reset = section.querySelector("[data-contact-reset]");
 const status = section.querySelector("[data-contact-status]");
 const clock = section.querySelector("[data-contact-time]");
 const outcomes = [...section.querySelectorAll("[data-outcome]")];
-const gasChip = section.querySelector(".sim-chip[data-tone='gas']");
 const liveStart = section.querySelector("[data-live-start]");
 const liveNote = section.querySelector("[data-live-note]");
 const livePanel = section.querySelector("[data-live-panel]");
@@ -153,7 +152,7 @@ function setPoses(groups, poses, count, i0, i1, a) {
 }
 
 async function load() {
-  const responses = await Promise.all([fetch("assets/mug-demo.json?v=4"), fetch("assets/mug-demo.bin?v=4")]);
+  const responses = await Promise.all([fetch("assets/mug-demo.json?v=5"), fetch("assets/mug-demo.bin?v=5")]);
   if (responses.some((response) => !response.ok)) throw new Error("Replay data could not be loaded");
   const [meta, bin] = await Promise.all([responses[0].json(), responses[1].arrayBuffer()]);
   const frames = meta.frameCount;
@@ -357,7 +356,6 @@ async function load() {
   }
   function runLive() {
     live.userPaused = false;
-    gasChip.textContent = `GAS · ${residualPercent()}%`;
     live.worker.postMessage({ type: "run", scales: [0, residualPercent() / 100] });
     setLiveStatus("running");
   }
@@ -392,7 +390,6 @@ async function load() {
     liveStart.hidden = false;
     liveStart.disabled = false;
     slider.disabled = false;
-    gasChip.textContent = "GAS";
     play.textContent = "Play";
     draw();
     if (!reducedMotion.matches && !userPaused) start();

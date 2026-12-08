@@ -41,6 +41,15 @@ class NumpyOnlyUnpickler(pickle.Unpickler):
         return super().find_class(module, name)
 
 
+def weld(verts, faces, decimals=7):
+    """Merge vertices that share a position. The mug scan is split along its texture seams into 133 patches;
+    decimating those patches separately pulls their borders apart into visible cracks."""
+    unique, inverse = np.unique(np.round(verts, decimals), axis=0, return_inverse=True)
+    faces = inverse.reshape(-1)[faces]
+    keep = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 2] != faces[:, 0])
+    return unique, faces[keep]
+
+
 def body_name(m, b):
     return mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b)
 
@@ -78,9 +87,10 @@ def load_model(scene, arm_meshes=None):
     return spec.compile()
 
 
-def build(assets, target, arm_meshes=None):
+def build(assets, target, arm_meshes=None, rollouts_path=None):
     m = load_model(assets / "scenes/scene_physics.xml", arm_meshes)
-    with open(assets / "data/rollouts3.pkl", "rb") as handle:
+    rollouts_path = rollouts_path or assets / "data/rollouts3.pkl"
+    with open(rollouts_path, "rb") as handle:
         rollouts = NumpyOnlyUnpickler(handle).load()
     mug = m.body("mug").id
     hand_bodies = [b for b in range(m.nbody) if body_name(m, b).startswith("right_hand_")]
@@ -102,7 +112,7 @@ def build(assets, target, arm_meshes=None):
         mid = int(m.geom_dataid[g])
         if mid not in mesh_index:
             va, vn, fa, fn = m.mesh_vertadr[mid], m.mesh_vertnum[mid], m.mesh_faceadr[mid], m.mesh_facenum[mid]
-            verts, faces = m.mesh_vert[va:va + vn].astype(np.float64), m.mesh_face[fa:fa + fn]
+            verts, faces = weld(m.mesh_vert[va:va + vn].astype(np.float64), m.mesh_face[fa:fa + fn])
             budget = FACE_BUDGET.get(material(b))
             if budget and len(faces) > budget:
                 verts, faces = fast_simplification.simplify(verts, faces, target_count=budget)
@@ -173,7 +183,7 @@ def build(assets, target, arm_meshes=None):
         out["mugLift"][name] = lift
 
     meta = {
-        "source": "GAS_sim_assets rollouts3.pkl (copy = glove state as action, gas = glove state + smoothed "
+        "source": f"GAS_sim_assets {Path(rollouts_path).name} (copy = glove state as action, gas = glove state + smoothed "
                   "teleop residual x 0.9; illustrative, not the learned model's output)",
         "duration": float(rollouts["T"]), "fps": FPS, "frameCount": len(frame_ids),
         "phases": {"close": [float(v) for v in rollouts["T_CLOSE"]], "lift": [float(v) for v in rollouts["T_LIFT"]]},
@@ -194,6 +204,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("assets", type=Path, help="GAS_sim_assets folder")
     parser.add_argument("target", type=Path, help="output folder, e.g. assets")
+    parser.add_argument("--rollouts", type=Path, help="rollout pickle (default <assets>/data/rollouts3.pkl); "
+                        "the site uses rollouts_touch.pkl from tools/build-glove-rollouts.py")
     parser.add_argument("--arm-meshes", type=Path, help="official Tianji right-arm STL folder (replaces the decimated copies)")
     arguments = parser.parse_args()
-    build(arguments.assets, arguments.target, arguments.arm_meshes)
+    build(arguments.assets, arguments.target, arguments.arm_meshes, arguments.rollouts)

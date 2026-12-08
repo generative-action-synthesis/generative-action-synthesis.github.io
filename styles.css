@@ -47,6 +47,12 @@ sup { margin-inline-start: 2px; line-height: 0; }
 .author-affiliations, .author-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 17px; color: var(--muted); line-height: 1.4; font-size: .86rem; }
 .author-affiliations { margin-top: 11px; }
 .author-note { margin-top: 6px; font-size: .79rem; }
+/* Paper links: outlined pills with an icon, as on the Pixel project page. */
+.paper-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(20px, 2.4vw, 28px); }
+.paper-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 112px; min-height: 46px; padding: 10px 20px; border: 1px solid #4a4a48; border-radius: 999px; color: #3a3a38; font-size: 1rem; text-decoration: none; transition: background-color .16s; }
+.paper-link svg { width: 22px; height: 22px; flex-shrink: 0; }
+.paper-link[href]:hover { background: var(--panel); }
+.paper-link[aria-disabled="true"] { cursor: default; }
 
 .section-nav { position: sticky; top: 0; z-index: 3; border-block: 1px solid var(--line); background: var(--background); }
 .chapter-links { display: flex; justify-content: safe center; align-items: stretch; gap: clamp(10px, 3vw, 38px); overflow: auto; scrollbar-width: thin; }
@@ -67,10 +73,7 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .chapter-heading p, .gallery-heading p { margin-top: 8px; }
 .wide-media video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink); }
 .wide-media > figcaption { margin-top: 8px; color: var(--muted); font-size: .88rem; line-height: 1.4; }
-.method-media video { aspect-ratio: 40 / 13; background: #fff; }
-.method-controls { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 9px; }
-.method-controls button { padding: 4px 0; border: 0; background: transparent; color: var(--accent); font-size: .88rem; cursor: pointer; }
-.method-controls button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.method-media img { display: block; width: 100%; height: auto; aspect-ratio: 40 / 13; border-radius: 12px; background: #fff; }
 
 .contact { margin-top: clamp(27px, 5vw, 62px); }
 .contact-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.55vw, 20px); }
@@ -98,7 +101,6 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 /* Mug replay labels, after the reference video: tone = copy (red) or gas (green). */
 [data-tone="copy"] { --tone: var(--copy); }
 [data-tone="gas"] { --tone: var(--gas); }
-.contact-view .sim-chip { padding: 4px 8px; border: 1px solid var(--tone); border-radius: 999px; color: var(--tone); font: 600 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .sim-outcome { position: absolute; left: 14px; bottom: 12px; display: grid; gap: 3px; margin: 0; padding: 8px 12px 8px 28px; border-radius: 8px; background: #ffffffe0; pointer-events: none; }
 .sim-outcome::before { content: ""; position: absolute; left: 12px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
 .sim-outcome strong { color: var(--tone); font-size: .95rem; font-weight: 600; line-height: 1.2; }
@@ -148,8 +150,6 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .footer { padding-block: 48px 42px; color: var(--muted); font-size: .87rem; }
 .footer a { text-decoration: none; }
 .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.footer-credits { margin: 12px 0 0; font-size: .78rem; line-height: 1.5; }
-.footer-credits a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 
 @media (max-width: 800px) {
   .task-card { flex-basis: 68%; }
@@ -158,6 +158,8 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 
 @media (max-width: 600px) {
   h1 { font-size: clamp(1.6rem, 7.4vw, 2.3rem); line-height: 1.12; }
+  .paper-links { gap: 8px; }
+  .paper-link { min-width: 0; padding-inline: 13px; gap: 8px; font-size: .94rem; }
   .chapter-links { width: 100%; padding-inline: 14px; gap: 0 13px; flex-wrap: wrap; }
   .chapter-links a { padding-block: 7px 6px; font-size: .83rem; }
   .chapter { scroll-margin-top: 77px; }

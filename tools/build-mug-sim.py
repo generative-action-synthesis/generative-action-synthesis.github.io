@@ -81,13 +81,13 @@ def build_scene(source):
     return ET.tostring(root, encoding="unicode")
 
 
-def build(assets, target):
+def build(assets, target, rollouts_path=None):
     target.mkdir(parents=True, exist_ok=True)
     xml = build_scene(assets / "scenes/scene_physics.xml")
     (target / "scene.xml").write_text(xml)
     model = mujoco.MjModel.from_xml_string(xml)   # must compile on its own, exactly as the browser loads it
 
-    with open(assets / "data/rollouts3.pkl", "rb") as handle:
+    with open(rollouts_path or assets / "data/rollouts3.pkl", "rb") as handle:
         rollouts = NumpyOnlyUnpickler(handle).load()
     ts, plan, arm_left = rollouts["plan"]
     dt, duration = float(rollouts["DT"]), float(rollouts["T"])
@@ -118,5 +118,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("assets", type=Path, help="GAS_sim_assets folder")
     parser.add_argument("target", type=Path, help="output folder, e.g. assets/mug-sim")
+    parser.add_argument("--rollouts", type=Path, help="rollout pickle (default <assets>/data/rollouts3.pkl)")
     arguments = parser.parse_args()
-    build(arguments.assets, arguments.target)
+    build(arguments.assets, arguments.target, arguments.rollouts)
