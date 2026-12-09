@@ -127,12 +127,11 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .task-clip { position: relative; margin: 0; overflow: hidden; border-radius: 12px; background: var(--ink); }
 .task-clip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .replay-stack video { aspect-ratio: 8 / 9; object-fit: contain; }
-/* Reference lettering is set at 50 px on a 1920 × 1080 panel.
-   Reserve the bottom 42 CSS pixels for the existing playback control. */
+/* Match the top-left inset of the standalone replay, relative to each panel. */
 .clip-tag {
   position: absolute;
   left: calc(100% * 80 / 1920);
-  top: min(calc(100% * 916 / 1080), calc(100% - 42px - max(2.8cqw, 15px)));
+  top: calc(100% * 45 / 1080);
   width: max(calc(100% * var(--label-width) / 1920), calc(var(--label-width) * .24px));
   height: auto;
   pointer-events: none;
