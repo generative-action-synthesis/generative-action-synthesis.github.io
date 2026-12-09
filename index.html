@@ -10,9 +10,9 @@
   <meta property="og:description" content="Action synthesis turns glove data into autonomous robot skills.">
   <meta property="og:image" content="assets/project-film.jpg?v=contact-cut">
   <title>Generative Action Synthesis: Inferring Robot Actions from Kinematic Demonstrations</title>
-  <link rel="stylesheet" href="styles.css?v=gallery-aligned">
+  <link rel="stylesheet" href="styles.css?v=small-links">
   <script defer src="script.js?v=fullframe-cards"></script>
-  <script type="module" src="simulation.js?v=touch-1"></script>
+  <script type="module" src="simulation.js?v=no-caption"></script>
 </head>
 <body>
   <a class="skip-link" href="#abstract">Skip to project content</a>
@@ -125,7 +125,8 @@
             <button type="button" data-live-exit>Back to replay</button>
           </div>
         </div>
-        <p class="contact-note" data-contact-status>MuJoCo replay of Tianji Marvin + Wuji Hand. Blue shows the commanded closure beyond the hand's measured state, and dots mark finger–mug contacts. Illustrative simulation: here the synthesized action is the glove state plus a smoothed teleoperation residual, not the learned model's output. Drag either view to rotate both.</p>
+        <!-- Shown only when the 3D replay cannot load (no WebGL). -->
+        <p class="contact-note" data-contact-status hidden></p>
       </section>
     </section>
 
@@ -135,10 +136,10 @@
         <p>Learn command residuals from teleoperation, label glove demonstrations, then train policies on the new labels.</p>
       </div>
       <figure class="wide-media method-media">
-        <!-- Animated GIF (web-sized, user choice); a still image for visitors who prefer reduced motion. -->
+        <!-- Animated GIF (full quality, 1920 px at 30 fps, background matched to the page; rebuild with tools/build-method-gif.py); a still image for visitors who prefer reduced motion. -->
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="assets/method.jpg">
-          <img src="media/gas-fig2.gif" width="1240" height="403" loading="lazy" decoding="async" alt="Animated GAS pipeline: learn command-state residuals from robot data, synthesize actions for glove demonstrations, then train policies on the synthesized data">
+          <img src="media/gas-fig2.gif?v=white" width="1920" height="624" loading="lazy" decoding="async" alt="Animated GAS pipeline: learn command-state residuals from robot data, synthesize actions for glove demonstrations, then train policies on the synthesized data">
         </picture>
       </figure>
     </section>

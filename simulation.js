@@ -464,6 +464,7 @@ const loader = new IntersectionObserver(([entry]) => {
   load().catch(() => {
     section.dataset.modelStatus = "unavailable";
     status.textContent = "The 3D replay needs WebGL. The video above shows the same teleoperation and glove comparison.";
+    status.hidden = false;
   });
 }, { rootMargin: "300px" });
 loader.observe(section);

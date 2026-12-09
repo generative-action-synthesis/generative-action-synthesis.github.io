@@ -48,9 +48,10 @@ sup { margin-inline-start: 2px; line-height: 0; }
 .author-affiliations { margin-top: 11px; }
 .author-note { margin-top: 6px; font-size: .79rem; }
 /* Paper links: outlined pills with an icon, as on the Pixel project page. */
-.paper-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(20px, 2.4vw, 28px); }
-.paper-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 112px; min-height: 46px; padding: 10px 20px; border: 1px solid #4a4a48; border-radius: 999px; color: #3a3a38; font-size: 1rem; text-decoration: none; transition: background-color .16s; }
-.paper-link svg { width: 22px; height: 22px; flex-shrink: 0; }
+/* 0.75 of the first version (46 px tall, 16 px text), on every screen size. */
+.paper-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: clamp(20px, 2.4vw, 28px); }
+.paper-link { display: inline-flex; align-items: center; justify-content: center; gap: 7.5px; min-width: 84px; min-height: 34.5px; padding: 7.5px 15px; border: 1px solid #4a4a48; border-radius: 999px; color: #3a3a38; font-size: .75rem; text-decoration: none; transition: background-color .16s; }
+.paper-link svg { width: 16.5px; height: 16.5px; flex-shrink: 0; }
 .paper-link[href]:hover { background: var(--panel); }
 .paper-link[aria-disabled="true"] { cursor: default; }
 
@@ -120,11 +121,14 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .carousel-track { display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track:focus-visible { outline-offset: 6px; border-radius: 12px; }
-.task-card { flex: 0 0 46%; min-width: 0; scroll-snap-align: start; }
-[data-layout="side-by-side"] .task-card { flex-basis: 86%; }
+/* Card widths are rounded down to whole pixels (the percentage alone is a fallback for older browsers). */
+.task-card { --card: 40%; flex: 0 0 var(--card); flex-basis: round(down, var(--card), 1px); min-width: 0; scroll-snap-align: start; }
+[data-layout="side-by-side"] .task-card { --card: 86%; }
 .task-pair { position: relative; display: grid; gap: 6px; }
 [data-layout="side-by-side"] .task-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.task-clip { position: relative; margin: 0; overflow: hidden; border-radius: 12px; background: var(--ink); }
+/* No background colour on the clip: browsers (Safari especially) can leave a device-pixel sliver of the clip
+   uncovered by the video, and a dark clip colour showed there as a black hairline. */
+.task-clip { position: relative; margin: 0; overflow: hidden; border-radius: 12px; }
 .task-clip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .replay-stack video { aspect-ratio: 8 / 9; object-fit: contain; }
 /* Match the top-left inset of the standalone replay, relative to each panel. */
@@ -155,19 +159,17 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 800px) {
-  .task-card { flex-basis: 68%; }
-  [data-layout="side-by-side"] .task-card { flex-basis: 88%; }
+  .task-card { --card: 68%; }
+  [data-layout="side-by-side"] .task-card { --card: 88%; }
 }
 
 @media (max-width: 600px) {
   h1 { font-size: clamp(1.6rem, 7.4vw, 2.3rem); line-height: 1.12; }
-  .paper-links { gap: 8px; }
-  .paper-link { min-width: 0; padding-inline: 13px; gap: 8px; font-size: .94rem; }
   .chapter-links { width: 100%; padding-inline: 14px; gap: 0 13px; flex-wrap: wrap; }
   .chapter-links a { padding-block: 7px 6px; font-size: .83rem; }
   .chapter { scroll-margin-top: 77px; }
   .contact-views { grid-template-columns: 1fr; row-gap: 14px; }
-  .task-card, [data-layout="side-by-side"] .task-card { flex-basis: 88%; }
+  .task-card, [data-layout="side-by-side"] .task-card { --card: 88%; }
   [data-layout="side-by-side"] .task-pair { grid-template-columns: 1fr; gap: 6px; }
   .carousel-head { align-items: center; }
 }
