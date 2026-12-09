@@ -100,6 +100,13 @@ const pairObserver = new IntersectionObserver((entries) => {
 
 function setupPairPlayback(card) {
   const videos = pairVideos(card);
+  for (const video of videos) {
+    if (video.dataset.inlineVideo) {
+      video.poster = video.dataset.inlinePoster;
+      video.src = video.dataset.inlineVideo;
+      video.closest("figure").querySelector(".replay-captions").hidden = false;
+    }
+  }
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "pair-toggle";

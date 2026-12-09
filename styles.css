@@ -127,16 +127,19 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .task-clip { position: relative; margin: 0; overflow: hidden; border-radius: 12px; background: var(--ink); }
 .task-clip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .replay-stack video { aspect-ratio: 8 / 9; object-fit: contain; }
-/* Same SF Pro artwork scale as the 1920 × 1080 replay panels. The PNG
-   includes 4 px of transparent padding around the upper-left anchor. */
+/* Reference lettering is set at 50 px on a 1920 × 1080 panel.
+   Reserve the bottom 42 CSS pixels for the existing playback control. */
 .clip-tag {
   position: absolute;
-  left: calc(100% * 42 / 1920);
-  top: calc(100% * 36 / 1080);
-  width: calc(100% * 448 / 1920);
+  left: calc(100% * 80 / 1920);
+  top: min(calc(100% * 916 / 1080), calc(100% - 42px - max(2.8cqw, 15px)));
+  width: max(calc(100% * var(--label-width) / 1920), calc(var(--label-width) * .24px));
   height: auto;
   pointer-events: none;
 }
+.replay-captions { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; }
+.replay-captions > div { position: relative; }
+.task-clip { container-type: inline-size; }
 .pair-toggle { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #0000006b; color: #fff; cursor: pointer; }
 .pair-toggle svg { width: 12px; height: 12px; }
 .pair-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
