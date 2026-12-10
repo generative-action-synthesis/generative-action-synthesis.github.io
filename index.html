@@ -73,7 +73,7 @@
   <main class="article-content">
     <section class="wrap chapter" id="abstract">
       <h2>Abstract</h2>
-      <p>For dexterous hands, kinematic demonstrations from motion-capture gloves and DexUMI-style exoskeletons are easier and faster to collect than demonstrations collected via robot teleoperation, but they record only observed hand motion, not the corresponding joint commands. This missing information is crucial during contact, when applying forces to objects or the environment requires joint commands to differ from the hand's observed configuration. Robot teleoperation data directly capture this missing information through the residual between commanded joint targets and observed hand states. In this work, we propose Generative Action Synthesis (GAS), which trains a conditional generative model of these residuals from teleoperation data and uses it to synthesize action labels for kinematic-only demonstrations. For each frame, the model uses past and future visual observations together with observed joint states to sample plausible command residuals for relabeling kinematic-only demonstrations. GAS synthesizes useful actions zero-shot across diverse manipulation tasks beyond its teleoperation training distribution, including mug grasping, towel folding, cap twisting, test tube insertion, USB unplugging, and Rubik's cube manipulation. With these synthesized actions, we train policies for mug grasping, test tube insertion, cap twisting, and towel folding that achieve high success rates and outperform both naive state-as-action baselines and constant heuristic offsets. These results suggest that teleoperation data can provide supervision for converting action-free kinematic demonstrations into useful training data for robot policies.</p>
+      <p>For dexterous hands, kinematic demonstrations from motion-capture gloves and DexUMI-style exoskeletons are easier and faster to collect than demonstrations collected via robot teleoperation, but they record only observed hand motion, not the corresponding joint commands. This missing information is crucial during contact, when applying forces to objects or the environment requires joint commands to differ from the hand's observed configuration. Robot teleoperation data directly capture this missing information through the residual between commanded joint targets and observed hand states. In this work, we propose Generative Action Synthesis (GAS), which trains a conditional generative model of these residuals from robot teleoperation data and uses it to synthesize action labels for kinematic-only demonstrations. For each frame, the model uses past and future visual observations together with observed joint states to sample plausible command residuals for relabeling kinematic-only demonstrations. GAS synthesizes useful actions zero-shot across diverse manipulation tasks beyond its training distribution, including mug grasping, towel folding, cap twisting, test tube insertion, USB unplugging, and Rubik's-cube manipulation. With these synthesized actions, we train policies for mug grasping, test tube insertion, cap twisting, and towel folding that achieve high success rates and outperform both naive state-as-action baselines and constant heuristic offsets. These results suggest that robot data can provide supervision for converting action-free kinematic demonstrations into useful training data for robot policies. More videos are available at https://generative-action-synthesis.github.io</p>
     </section>
 
     <section class="wrap chapter" id="human-robot-data">
@@ -177,25 +177,25 @@
               </figure>
             </div>
             <h4>Test tube insertion</h4>
-            <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
+            <p>Pick up a test tube by its top and slide it into a slot in the rack (three-finger tripod pinch).</p>
           </article>
-          <article class="task-card" data-task="mug-rim" aria-roledescription="slide" aria-label="2 of 4: Mug-rim grasp">
+          <article class="task-card" data-task="mug-rim" aria-roledescription="slide" aria-label="2 of 4: Mug-rim grasping">
             <div class="task-pair">
               <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-human.jpg" aria-label="Mug-rim grasp human demonstration">
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-human.jpg" aria-label="Mug-rim grasping human demonstration">
                   <source src="media/tasks/mug-rim-human.mp4" type="video/mp4">
                 </video>
                 <img class="clip-tag" src="assets/tasks/human-glove-demo.png?v=ref-wording" width="418" height="52" style="--label-width: 418" alt="Human glove demo">
               </figure>
               <figure class="task-clip">
-                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-policy.jpg" aria-label="Mug-rim grasp robot execution">
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-policy.jpg" aria-label="Mug-rim grasping robot execution">
                   <source src="media/tasks/mug-rim-policy.mp4" type="video/mp4">
                 </video>
                 <img class="clip-tag" src="assets/tasks/autonomous-x1.png?v=ref-wording" width="499" height="52" style="--label-width: 499" alt="Autonomous · 1x speed">
               </figure>
             </div>
-            <h4>Mug-rim grasp</h4>
-            <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
+            <h4>Mug-rim grasping</h4>
+            <p>Grab the mug by its rim, thumb inside and index and middle fingers along the side, and lift it (parallel precision pinch).</p>
           </article>
           <article class="task-card" data-task="towel" aria-roledescription="slide" aria-label="3 of 4: Towel folding">
             <div class="task-pair">
@@ -213,7 +213,7 @@
               </figure>
             </div>
             <h4>Towel folding</h4>
-            <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
+            <p>Pinch two corners of the towel with both hands and fold it in half (bimanual two-finger pinch).</p>
           </article>
           <article class="task-card" data-task="bottle-cap" aria-roledescription="slide" aria-label="4 of 4: Cap twisting">
             <div class="task-pair">
@@ -231,7 +231,7 @@
               </figure>
             </div>
             <h4>Cap twisting</h4>
-            <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
+            <p>Hold the bottle steady with one hand and twist the cap off with the fingertips of the other (power wrap and precision disk grasp).</p>
           </article>
         </div>
       </section>
@@ -260,12 +260,12 @@
               </figure>
             </div>
             <h4>Test tube insertion</h4>
-            <p>Pinch the tube near its upper end, lift it, then guide it into the rack.</p>
+            <p>Pick up a test tube by its top and slide it into a slot in the rack (three-finger tripod pinch).</p>
           </article>
-          <article class="task-card" data-task="mug-rim" aria-roledescription="slide" aria-label="2 of 6: Mug-rim grasp">
+          <article class="task-card" data-task="mug-rim" aria-roledescription="slide" aria-label="2 of 6: Mug-rim grasping">
             <div class="task-pair">
               <figure class="task-clip replay-stack">
-                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg?v=gallery-aligned" data-inline-video="media/tasks/mug-rim-replay-inline.mp4?v=gallery-aligned" data-inline-poster="assets/tasks/mug-rim-replay-inline.jpg?v=gallery-aligned" aria-label="Mug-rim grasp, synchronized replay with glove state above and synthesized action below">
+                <video controls muted playsinline preload="none" poster="assets/tasks/mug-rim-replay.jpg?v=gallery-aligned" data-inline-video="media/tasks/mug-rim-replay-inline.mp4?v=gallery-aligned" data-inline-poster="assets/tasks/mug-rim-replay-inline.jpg?v=gallery-aligned" aria-label="Mug-rim grasping, synchronized replay with glove state above and synthesized action below">
                   <source src="media/tasks/mug-rim-replay.mp4?v=gallery-aligned" type="video/mp4">
                 </video>
                 <div class="replay-captions" hidden aria-hidden="true">
@@ -274,8 +274,8 @@
                 </div>
               </figure>
             </div>
-            <h4>Mug-rim grasp</h4>
-            <p>Pinch across the rim, with fingers curled over the opening and the thumb bracing the outside.</p>
+            <h4>Mug-rim grasping</h4>
+            <p>Grab the mug by its rim, thumb inside and index and middle fingers along the side, and lift it (parallel precision pinch).</p>
           </article>
           <article class="task-card" data-task="towel" aria-roledescription="slide" aria-label="3 of 6: Towel folding">
             <div class="task-pair">
@@ -290,7 +290,7 @@
               </figure>
             </div>
             <h4>Towel folding</h4>
-            <p>Pinch the edge with both hands and bring it over to fold the towel.</p>
+            <p>Pinch two corners of the towel with both hands and fold it in half (bimanual two-finger pinch).</p>
           </article>
           <article class="task-card" data-task="bottle-cap" aria-roledescription="slide" aria-label="4 of 6: Cap twisting">
             <div class="task-pair">
@@ -305,12 +305,12 @@
               </figure>
             </div>
             <h4>Cap twisting</h4>
-            <p>Steady the bottle with one hand and wrap the other hand over the cap to turn it.</p>
+            <p>Hold the bottle steady with one hand and twist the cap off with the fingertips of the other (power wrap and precision disk grasp).</p>
           </article>
-          <article class="task-card" data-task="cube" aria-roledescription="slide" aria-label="5 of 6: Rubik’s cube manipulation">
+          <article class="task-card" data-task="cube" aria-roledescription="slide" aria-label="5 of 6: Rubik’s-cube manipulation">
             <div class="task-pair">
               <figure class="task-clip replay-stack">
-                <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg?v=gallery-aligned" data-inline-video="media/tasks/cube-replay-inline.mp4?v=gallery-aligned" data-inline-poster="assets/tasks/cube-replay-inline.jpg?v=gallery-aligned" aria-label="Rubik’s cube manipulation, synchronized replay with glove state above and synthesized action below">
+                <video controls muted playsinline preload="none" poster="assets/tasks/cube-replay.jpg?v=gallery-aligned" data-inline-video="media/tasks/cube-replay-inline.mp4?v=gallery-aligned" data-inline-poster="assets/tasks/cube-replay-inline.jpg?v=gallery-aligned" aria-label="Rubik’s-cube manipulation, synchronized replay with glove state above and synthesized action below">
                   <source src="media/tasks/cube-replay.mp4?v=gallery-aligned" type="video/mp4">
                 </video>
                 <div class="replay-captions" hidden aria-hidden="true">
@@ -319,8 +319,8 @@
                 </div>
               </figure>
             </div>
-            <h4>Rubik’s cube manipulation</h4>
-            <p>Brace the cube with one hand and use the other to turn a layer.</p>
+            <h4>Rubik’s-cube manipulation</h4>
+            <p>Pick up the cube, turn it over with both hands, and set it back down on a new face (bimanual fingertip regrasp).</p>
           </article>
           <article class="task-card" data-task="usb" aria-roledescription="slide" aria-label="6 of 6: USB unplugging">
             <div class="task-pair">
@@ -335,7 +335,7 @@
               </figure>
             </div>
             <h4>USB unplugging</h4>
-            <p>Pinch the connector housing and pull it away from the port.</p>
+            <p>Pinch the USB connector and pull it out of the port (two-finger tip pinch).</p>
           </article>
         </div>
       </section>
