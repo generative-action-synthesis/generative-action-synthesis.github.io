@@ -124,6 +124,7 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .carousel-track:focus-visible { outline-offset: 6px; border-radius: 12px; }
 /* Card widths are rounded down to whole pixels (the percentage alone is a fallback for older browsers). */
 .task-card { --card: 40%; flex: 0 0 var(--card); flex-basis: round(down, var(--card), 1px); min-width: 0; scroll-snap-align: start; }
+.task-card:target { scroll-margin-top: 154px; }
 [data-layout="side-by-side"] .task-card { --card: 86%; }
 .task-pair { position: relative; display: grid; gap: 6px; }
 [data-layout="side-by-side"] .task-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -161,6 +162,7 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 
 @media (max-width: 800px) {
   .task-card { --card: 68%; }
+  .task-card:target { scroll-margin-top: 238px; }
   [data-layout="side-by-side"] .task-card { --card: 88%; }
 }
 
