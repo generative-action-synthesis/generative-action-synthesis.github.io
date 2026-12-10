@@ -15,6 +15,14 @@ uv run --no-project --with numpy --with pillow python3 tools/build-gif.py media/
   --keep 76,160,480,556 --keep 506,160,910,556 --keep 1220,160,1624,556 --still assets/teleop-glove.jpg --still-time 6.9
 ```
 
+Giving an output name ending in `.mp4` writes the same whitened frames as H.264 instead (tagged BT.709, so browsers draw its background as the page's white). `media/teleop-glove.mp4` is now that white version of the data comparison (0.8 MB, against the GIF's 22 MB); the original off-white recording is in git history, and the white MP4 was built from it with:
+
+```sh
+git show 9759e4f:media/teleop-glove.mp4 > teleop-glove-original.mp4
+uv run --no-project --with numpy --with pillow python3 tools/build-gif.py teleop-glove-original.mp4 media/teleop-glove.mp4 --white-from 240 --neutral 5 \
+  --content 40,27,945,1035 --content 976,27,1881,1035 --keep 76,160,480,556 --keep 506,160,910,556 --keep 1220,160,1624,556
+```
+
 For GitHub Pages, use `generative-action-synthesis/generative-action-synthesis.github.io` and set the publishing source to the root of the `main` branch. The site needs no build step. All shown clips and models are bundled locally.
 
 "What changes at contact?" replays two MuJoCo rollouts of the Tianji Marvin + Wuji Hand mug grasp side by side: the glove state used as the action (the mug stays) and the synthesized action (the mug lifts). The blue overlay is the commanded hand pose and the dots are finger–mug contacts. These rollouts are illustrative: the synthesized action is the glove state plus a smoothed teleoperation residual, not the learned model's output. `simulation.js` plays `assets/mug-demo.json` and `assets/mug-demo.bin`, which `tools/build-mug-demo.py` exports from the simulation assets. That folder (`GAS_sim_assets/`, 45 MB) stays local and is git-ignored, so it is never published. To re-export:

@@ -5,10 +5,14 @@ The source videos have off-white backgrounds (253 panels, 242-244 frames) while 
 white. Neutral light pixels (every channel >= --white-from, channels within --neutral of each other) are set
 to exactly white before quantising, so the GIF background matches the page and the ditherer has no
 off-white area to speckle. Pixels that go in pure white also come out pure white: dithering would
-otherwise carry rounding error from camera footage into the white around it. --keep protects rectangles (e.g. camera footage) from whitening, and
-with --content everything outside the given rectangles is treated as the video's frame and made white.
-Resolution and frame rate are kept. --still also writes a whitened JPEG of one frame, used as the
-image for visitors who prefer reduced motion.
+otherwise carry rounding error from camera footage into the white around it. --keep protects
+rectangles (e.g. camera footage) from whitening, and with --content everything outside the given
+rectangles is treated as the video's frame and made white. Resolution and frame rate are kept.
+--still also writes a whitened JPEG of one frame, used as the image for visitors who prefer
+reduced motion.
+
+An OUT ending in .mp4 writes the same whitened frames as H.264 instead of a GIF, tagged BT.709 so
+browsers decode its white as the page's white.
 
 usage (needs ffmpeg, ffprobe, numpy, pillow):
   python3 tools/build-gif.py media/gas-fig2.mp4 media/gas-fig2.gif
@@ -16,6 +20,7 @@ usage (needs ffmpeg, ffprobe, numpy, pillow):
       --content 40,27,945,1035 --content 976,27,1881,1035 \\
       --keep 76,160,480,556 --keep 506,160,910,556 --keep 1220,160,1624,556 \\
       --still assets/teleop-glove.jpg --still-time 6.9
+  # same frames as an MP4: use the teleop-glove.gif options with OUT media/teleop-glove-white.mp4
 """
 import argparse
 import json
@@ -84,40 +89,58 @@ def finish(*processes):
         sys.exit("ffmpeg failed")
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    palette = Path(tmp) / "palette.png"
-    # 1. One palette for the whole animation.
-    generator = ffmpeg("-vf", "palettegen=max_colors=256:stats_mode=full", str(palette), stdin=subprocess.PIPE)
+def build_mp4():
+    """Encode the whitened frames as H.264, converted to and tagged as BT.709 limited range."""
+    encoder = ffmpeg("-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+                     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                     "-movflags", "+faststart", "-an", str(args.out), stdin=subprocess.PIPE)
     for frame in whitened_frames():
-        generator.stdin.write(frame.tobytes())
-    generator.stdin.close()
-    finish(generator)
-    colours = np.asarray(Image.open(palette).convert("RGB")).reshape(-1, 3)
-    assert (colours == 255).all(axis=1).any(), "the palette has no pure white"
-
-    # 2. Dither each frame to the palette, then 3. put back the pure white the dithering disturbed and
-    # encode with the same palette (the frames already use only its colours, so no second dithering).
-    ditherer = ffmpeg("-i", str(palette), "-lavfi", "[0:v][1:v]paletteuse=dither=sierra2_4a", "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
-                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    encoder = ffmpeg("-i", str(palette), "-lavfi", "[0:v][1:v]paletteuse=dither=none", "-loop", "0", str(args.out), stdin=subprocess.PIPE)
-    white_masks = queue.Queue()
-
-    def feed_ditherer():
-        for frame in whitened_frames():
-            white_masks.put((frame == 255).all(axis=2))
-            ditherer.stdin.write(frame.tobytes())
-        ditherer.stdin.close()
-        white_masks.put(None)
-
-    feeder = threading.Thread(target=feed_ditherer)
-    feeder.start()
-    while (white := white_masks.get()) is not None:
-        dithered = np.frombuffer(ditherer.stdout.read(frame_bytes), np.uint8).reshape(height, width, 3).copy()
-        dithered[white] = 255
-        encoder.stdin.write(dithered.tobytes())
-    feeder.join()
+        encoder.stdin.write(frame.tobytes())
     encoder.stdin.close()
-    finish(ditherer, encoder)
+    finish(encoder)
+
+
+def build_gif():
+    with tempfile.TemporaryDirectory() as tmp:
+        palette = Path(tmp) / "palette.png"
+        # 1. One palette for the whole animation.
+        generator = ffmpeg("-vf", "palettegen=max_colors=256:stats_mode=full", str(palette), stdin=subprocess.PIPE)
+        for frame in whitened_frames():
+            generator.stdin.write(frame.tobytes())
+        generator.stdin.close()
+        finish(generator)
+        colours = np.asarray(Image.open(palette).convert("RGB")).reshape(-1, 3)
+        assert (colours == 255).all(axis=1).any(), "the palette has no pure white"
+
+        # 2. Dither each frame to the palette, then 3. put back the pure white the dithering disturbed and
+        # encode with the same palette (the frames already use only its colours, so no second dithering).
+        ditherer = ffmpeg("-i", str(palette), "-lavfi", "[0:v][1:v]paletteuse=dither=sierra2_4a", "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        encoder = ffmpeg("-i", str(palette), "-lavfi", "[0:v][1:v]paletteuse=dither=none", "-loop", "0", str(args.out), stdin=subprocess.PIPE)
+        white_masks = queue.Queue()
+
+        def feed_ditherer():
+            for frame in whitened_frames():
+                white_masks.put((frame == 255).all(axis=2))
+                ditherer.stdin.write(frame.tobytes())
+            ditherer.stdin.close()
+            white_masks.put(None)
+
+        feeder = threading.Thread(target=feed_ditherer)
+        feeder.start()
+        while (white := white_masks.get()) is not None:
+            dithered = np.frombuffer(ditherer.stdout.read(frame_bytes), np.uint8).reshape(height, width, 3).copy()
+            dithered[white] = 255
+            encoder.stdin.write(dithered.tobytes())
+        feeder.join()
+        encoder.stdin.close()
+        finish(ditherer, encoder)
+
+
+if args.out.suffix.lower() == ".mp4":
+    build_mp4()
+else:
+    build_gif()
 print(f"{args.out}: {width}x{height} at {rate} fps, {args.out.stat().st_size / 1e6:.2f} MB")
 
 if args.still:
