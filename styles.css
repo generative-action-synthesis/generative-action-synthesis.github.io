@@ -73,6 +73,7 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 .chapter-heading { margin-bottom: clamp(14px, 2.1vw, 28px); }
 .chapter-heading p, .gallery-heading p { margin-top: 8px; }
 .wide-media video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink); }
+.wide-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; }
 .wide-media > figcaption { margin-top: 8px; color: var(--muted); font-size: .88rem; line-height: 1.4; }
 .method-media img { display: block; width: 100%; height: auto; aspect-ratio: 40 / 13; border-radius: 12px; background: #fff; }
 
