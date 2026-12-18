@@ -54,6 +54,7 @@ sup { margin-inline-start: 2px; line-height: 0; }
 .paper-link svg { width: 16.5px; height: 16.5px; flex-shrink: 0; }
 .paper-link[href]:hover { background: var(--panel); }
 .paper-link[aria-disabled="true"] { cursor: default; }
+.venue { margin-top: clamp(14px, 1.8vw, 20px); color: var(--muted); font-size: 15px; line-height: 1.4; }
 
 .section-nav { position: sticky; top: 0; z-index: 3; border-block: 1px solid var(--line); background: var(--background); }
 .chapter-links { display: flex; justify-content: safe center; align-items: stretch; gap: clamp(10px, 3vw, 38px); overflow: auto; scrollbar-width: thin; }
@@ -156,9 +157,7 @@ h4 { font-size: 1rem; letter-spacing: -.02em; }
 
 .citation-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #bibtex pre { padding: 17px 19px; margin: 15px 0 0; border-radius: 12px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; font-size: .82rem; }
-.footer { padding-block: 48px 42px; color: var(--muted); font-size: .87rem; }
-.footer a { text-decoration: none; }
-.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.article-content { padding-bottom: clamp(48px, 7vw, 96px); }
 
 @media (max-width: 800px) {
   .task-card { --card: 68%; }
